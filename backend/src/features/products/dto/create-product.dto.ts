@@ -2,7 +2,7 @@ import { IsNotEmpty, IsOptional, IsPositive, IsUrl, MaxLength } from 'class-vali
 import { IsOptionalRefreshInterval } from '@/common/validation/is-refresh-interval.decorator.js';
 
 export class CreateProductDto {
-  @IsUrl({ require_protocol: true })
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   url: string;
 
   @IsOptional()

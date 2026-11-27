@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
@@ -13,14 +13,17 @@ export class ProductAlertRulesController {
   @Post()
   create(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('productId') productId: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
     @Body() dto: CreateAlertRuleDto,
   ) {
     return this.alertsService.create(user.id, productId, dto);
   }
 
   @Get()
-  findForProduct(@CurrentUser() user: CurrentUserPayload, @Param('productId') productId: string) {
+  findForProduct(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('productId', ParseUUIDPipe) productId: string,
+  ) {
     return this.alertsService.findForProduct(user.id, productId);
   }
 }

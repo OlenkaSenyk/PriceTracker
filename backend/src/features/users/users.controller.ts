@@ -12,7 +12,7 @@ export class UsersController {
 
   @Get('me')
   me(@CurrentUser() user: CurrentUserPayload) {
-    return this.usersService.getOrCreateProfile(user.id);
+    return this.usersService.getOrCreateProfile(user.id, user.fullName);
   }
 
   @Patch('me')

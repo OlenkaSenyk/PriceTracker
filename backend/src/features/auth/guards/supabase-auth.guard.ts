@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { ConfigService } from '@nestjs/config';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Request } from 'express';
+import { getFullName } from '@/features/auth/lib/get-full-name.js';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
@@ -28,7 +29,7 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    request.user = { id: data.user.id };
+    request.user = { id: data.user.id, fullName: getFullName(data.user.user_metadata) };
     return true;
   }
 }

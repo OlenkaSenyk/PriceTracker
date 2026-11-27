@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   UseGuards,
 } from '@nestjs/common';
@@ -28,7 +29,7 @@ export class AlertRulesController {
   @Patch(':id')
   update(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateAlertRuleDto,
   ) {
     return this.alertsService.update(user.id, id, dto);
@@ -36,7 +37,7 @@ export class AlertRulesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  remove(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseUUIDPipe) id: string) {
     return this.alertsService.remove(user.id, id);
   }
 }

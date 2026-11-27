@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -33,14 +34,14 @@ export class ProductsController {
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseUUIDPipe) id: string) {
     return this.productsService.findOne(user.id, id);
   }
 
   @Patch(':id')
   update(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductDto,
   ) {
     return this.productsService.update(user.id, id, dto);
@@ -48,7 +49,7 @@ export class ProductsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  remove(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseUUIDPipe) id: string) {
     return this.productsService.remove(user.id, id);
   }
 }

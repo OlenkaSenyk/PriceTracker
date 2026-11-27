@@ -1,4 +1,4 @@
-import { Controller, Param, Post, UseGuards } from '@nestjs/common';
+import { Controller, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
@@ -10,7 +10,10 @@ export class ScrapingController {
   constructor(private readonly scrapingService: ScrapingService) {}
 
   @Post('refresh')
-  refresh(@CurrentUser() user: CurrentUserPayload, @Param('productId') productId: string) {
+  refresh(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('productId', ParseUUIDPipe) productId: string,
+  ) {
     return this.scrapingService.refreshProduct(user.id, productId);
   }
 }

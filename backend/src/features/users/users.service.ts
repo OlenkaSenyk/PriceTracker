@@ -11,14 +11,18 @@ export class UsersService {
     private readonly userProfilesRepository: Repository<UserProfile>,
   ) {}
 
-  async getOrCreateProfile(userId: string): Promise<UserProfile> {
+  async getOrCreateProfile(userId: string, fullName?: string): Promise<UserProfile> {
     const existing = await this.userProfilesRepository.findOne({
       where: { id: userId },
     });
-    if (existing) {
+    const missingName = !!fullName && !existing?.displayName;
+    if (existing && !missingName) {
       return existing;
     }
-    const profile = this.userProfilesRepository.create({ id: userId });
+    const profile = existing ?? this.userProfilesRepository.create({ id: userId });
+    if (missingName) {
+      profile.displayName = fullName;
+    }
     return this.userProfilesRepository.save(profile);
   }
 

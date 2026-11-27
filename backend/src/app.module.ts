@@ -1,7 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AlertsModule } from './features/alerts/alerts.module.js';
 import { AuthModule } from './features/auth/auth.module.js';
@@ -23,7 +21,5 @@ import { UsersModule } from './features/users/users.module.js';
     AlertsModule,
     TelegramModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

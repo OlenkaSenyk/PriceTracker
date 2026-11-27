@@ -3,6 +3,7 @@ import type { Request } from 'express';
 
 export interface CurrentUserPayload {
   id: string;
+  fullName?: string;
 }
 
 export const CurrentUser = createParamDecorator(

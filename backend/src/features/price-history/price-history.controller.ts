@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
@@ -13,7 +13,7 @@ export class PriceHistoryController {
   @Get()
   findAll(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('productId') productId: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
     @Query() query: GetPriceHistoryQueryDto,
   ) {
     return this.priceHistoryService.findForProduct(user.id, productId, query.range);
