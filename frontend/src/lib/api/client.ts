@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/client';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -25,7 +27,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+  const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers,
   });

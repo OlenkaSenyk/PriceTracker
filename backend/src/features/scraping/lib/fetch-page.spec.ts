@@ -30,6 +30,8 @@ describe('fetchPage', () => {
         response.writeHead(200, { 'content-encoding': 'gzip' }).end(gzipSync('<h1>Ціна</h1>'));
       } else if (path === '/missing') {
         response.writeHead(404).end();
+      } else if (path === '/forbidden') {
+        response.writeHead(403).end();
       } else if (path === '/half') {
         response.write('<html>');
       }
@@ -49,6 +51,10 @@ describe('fetchPage', () => {
 
   it('reports the HTTP status', async () => {
     await expect(load('/missing')).rejects.toThrow('HTTP 404');
+  });
+
+  it('says that the shop refuses the request', async () => {
+    await expect(load('/forbidden')).rejects.toThrow('Магазин відхиляє запити з сервера');
   });
 
   it.each(['/to-private', '/to-file'])('checks every redirect: %s', async (path) => {

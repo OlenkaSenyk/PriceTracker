@@ -12,6 +12,7 @@ const MAX_PAGE_BYTES = 10 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const BLOCKED_MESSAGE = 'This address is not allowed';
+const REFUSED_MESSAGE = 'Магазин відхиляє запити з сервера';
 
 const REQUEST_HEADERS = {
   'User-Agent':
@@ -52,7 +53,7 @@ export async function fetchPage(address: string, options: FetchPageOptions = {})
       }
       if (status < 200 || status >= 300) {
         response.destroy();
-        throw new Error(`Failed to fetch page: HTTP ${status}`);
+        throw new Error(status === 403 ? REFUSED_MESSAGE : `Failed to fetch page: HTTP ${status}`);
       }
       return await readBody(response, maxBytes);
     }
@@ -76,7 +77,6 @@ function assertAllowedUrl(url: URL, policy: AddressPolicy): void {
   }
 }
 
-// Checks the addresses the socket will really connect to, so DNS cannot be switched in between.
 function guardedLookup(policy: AddressPolicy): LookupFunction {
   return (hostname, options, callback) => {
     lookup(hostname, { ...options, all: true }, (error, addresses) => {
