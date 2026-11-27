@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { AlertNotifierService } from '@/features/alerts/alert-notifier.service.js';
 import { AlertRule } from '@/features/alerts/entities/alert-rule.entity.js';
 import { CreateAlertRuleDto } from '@/features/alerts/dto/create-alert-rule.dto.js';
 import { UpdateAlertRuleDto } from '@/features/alerts/dto/update-alert-rule.dto.js';
@@ -12,18 +13,22 @@ export class AlertsService {
     @InjectRepository(AlertRule)
     private readonly alertRulesRepository: Repository<AlertRule>,
     private readonly productsService: ProductsService,
+    private readonly alertNotifierService: AlertNotifierService,
   ) {}
 
   async create(userId: string, productId: string, dto: CreateAlertRuleDto): Promise<AlertRule> {
-    await this.productsService.findOne(userId, productId);
+    const product = await this.productsService.findOne(userId, productId);
 
-    const rule = this.alertRulesRepository.create({
-      productId,
-      ruleType: dto.ruleType,
-      thresholdValue: dto.thresholdValue != null ? String(dto.thresholdValue) : null,
-      channel: dto.channel,
-    });
-    return this.alertRulesRepository.save(rule);
+    const rule = await this.alertRulesRepository.save(
+      this.alertRulesRepository.create({
+        productId,
+        ruleType: dto.ruleType,
+        thresholdValue: dto.thresholdValue != null ? String(dto.thresholdValue) : null,
+        channel: dto.channel,
+      }),
+    );
+    await this.alertNotifierService.checkNewRule(product, rule);
+    return this.findOne(userId, rule.id);
   }
 
   async findForProduct(userId: string, productId: string): Promise<AlertRule[]> {

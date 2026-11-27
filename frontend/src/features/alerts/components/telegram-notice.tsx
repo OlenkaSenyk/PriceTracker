@@ -17,7 +17,7 @@ export function TelegramNotice() {
       <Info className="size-4" />
       <AlertDescription>
         {profile.telegramChatId ? (
-          'Правила перевіряються після кожного оновлення ціни, сповіщення надходять у Telegram.'
+          'Правила перевіряються при створенні та після кожного оновлення ціни, сповіщення надходять у Telegram.'
         ) : (
           <p>
             Щоб отримувати сповіщення, <Link href="/settings">підключи Telegram</Link> у

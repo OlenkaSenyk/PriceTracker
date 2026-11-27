@@ -7,6 +7,7 @@ import { formatAlertMessage } from '@/features/alerts/lib/format-alert-message.j
 import { isRuleTriggered } from '@/features/alerts/lib/is-rule-triggered.js';
 import type { CurrentPrice, PreviousPrice } from '@/features/alerts/types/price-point.type.js';
 import type { Product } from '@/features/products/entities/product.entity.js';
+import { ProductStatus } from '@/features/products/enums/product-status.enum.js';
 import { TelegramService } from '@/features/telegram/telegram.service.js';
 import { UsersService } from '@/features/users/users.service.js';
 
@@ -22,15 +23,39 @@ export class AlertNotifierService {
   ) {}
 
   async notify(product: Product, previous: PreviousPrice): Promise<void> {
+    await this.deliver(product, previous, () =>
+      this.alertRulesRepository.find({
+        where: { productId: product.id, enabled: true, channel: AlertChannel.TELEGRAM },
+      }),
+    );
+  }
+
+  async checkNewRule(product: Product, rule: AlertRule): Promise<void> {
+    if (product.status !== ProductStatus.ACTIVE || rule.channel !== AlertChannel.TELEGRAM) {
+      return;
+    }
+    const unchanged = { price: Number(product.currentPrice), currency: product.currency };
+    await this.deliver(product, unchanged, async () => [rule]);
+  }
+
+  private async deliver(
+    product: Product,
+    previous: PreviousPrice,
+    loadRules: () => Promise<AlertRule[]>,
+  ): Promise<void> {
     try {
-      await this.sendTriggeredAlerts(product, previous);
+      await this.sendTriggeredAlerts(product, previous, loadRules);
     } catch (error) {
       const reason = error instanceof Error ? error.name : 'unknown';
       this.logger.error(`Alerts for product ${product.id} failed: ${reason}`);
     }
   }
 
-  private async sendTriggeredAlerts(product: Product, previous: PreviousPrice): Promise<void> {
+  private async sendTriggeredAlerts(
+    product: Product,
+    previous: PreviousPrice,
+    loadRules: () => Promise<AlertRule[]>,
+  ): Promise<void> {
     if (product.currentPrice === null || !product.currency) {
       return;
     }
@@ -39,9 +64,7 @@ export class AlertNotifierService {
       currency: product.currency,
     };
 
-    const rules = await this.alertRulesRepository.find({
-      where: { productId: product.id, enabled: true, channel: AlertChannel.TELEGRAM },
-    });
+    const rules = await loadRules();
     const triggered = rules.filter((rule) => isRuleTriggered(rule, previous, current));
     if (triggered.length === 0) {
       return;

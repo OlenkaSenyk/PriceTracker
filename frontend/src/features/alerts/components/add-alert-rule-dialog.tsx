@@ -67,7 +67,7 @@ export function AddAlertRuleDialog() {
 
   async function onSubmit(values: CreateAlertRuleFormValues) {
     try {
-      await createAlertRule.mutateAsync({
+      const rule = await createAlertRule.mutateAsync({
         productId: values.productId,
         payload: {
           ruleType: values.ruleType,
@@ -75,7 +75,11 @@ export function AddAlertRuleDialog() {
           channel: values.channel,
         },
       });
-      toast.success('Правило створено');
+      toast.success(
+        rule.lastTriggeredAt
+          ? 'Правило створено. Умова вже виконується, сповіщення надіслано'
+          : 'Правило створено',
+      );
       reset();
       setOpen(false);
     } catch (error) {
@@ -92,7 +96,9 @@ export function AddAlertRuleDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Нове правило сповіщення</DialogTitle>
-          <DialogDescription>Правило перевіряється після кожного оновлення ціни.</DialogDescription>
+          <DialogDescription>
+            Правило перевіряється одразу та після кожного оновлення ціни.
+          </DialogDescription>
         </DialogHeader>
         <form
           id="add-alert-rule-form"
