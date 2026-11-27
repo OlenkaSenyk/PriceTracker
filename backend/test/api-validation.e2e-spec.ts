@@ -5,6 +5,7 @@ import { AlertRulesController } from '@/features/alerts/alert-rules.controller.j
 import { AlertsService } from '@/features/alerts/alerts.service.js';
 import { ProductAlertRulesController } from '@/features/alerts/product-alert-rules.controller.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
+import { HealthController } from '@/features/health/health.controller.js';
 import { PriceHistoryController } from '@/features/price-history/price-history.controller.js';
 import { PriceHistoryService } from '@/features/price-history/price-history.service.js';
 import { ProductsController } from '@/features/products/products.controller.js';
@@ -20,6 +21,7 @@ describe('API input validation (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
       controllers: [
+        HealthController,
         ProductsController,
         PriceHistoryController,
         ScrapingController,
@@ -64,6 +66,10 @@ describe('API input validation (e2e)', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.message).toContain('uuid');
+  });
+
+  it('answers the health check', async () => {
+    await request(app.getHttpServer()).get('/health').expect(200, { status: 'ok' });
   });
 
   it('accepts a valid id', async () => {
