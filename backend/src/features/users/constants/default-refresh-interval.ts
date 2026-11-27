@@ -1,0 +1,1 @@
+export const DEFAULT_REFRESH_INTERVAL_HOURS = 4;

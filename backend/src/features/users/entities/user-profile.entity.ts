@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { AuthUser } from '@/database/entities/auth-user.entity.js';
+import { DEFAULT_REFRESH_INTERVAL_HOURS } from '@/features/users/constants/default-refresh-interval.js';
 
 @Entity({ name: 'user_profiles' })
 export class UserProfile {
@@ -31,7 +32,7 @@ export class UserProfile {
   @Column({
     type: 'int',
     name: 'default_refresh_interval_hours',
-    default: 4,
+    default: DEFAULT_REFRESH_INTERVAL_HOURS,
   })
   defaultRefreshIntervalHours: number;
 

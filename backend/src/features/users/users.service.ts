@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { UpdateUserProfileDto } from '@/features/users/dto/update-user-profile.dto.js';
 import { UserProfile } from '@/features/users/entities/user-profile.entity.js';
 
@@ -20,6 +20,11 @@ export class UsersService {
     }
     const profile = this.userProfilesRepository.create({ id: userId });
     return this.userProfilesRepository.save(profile);
+  }
+
+  async findRefreshIntervals(userIds: string[]): Promise<Map<string, number>> {
+    const profiles = await this.userProfilesRepository.find({ where: { id: In(userIds) } });
+    return new Map(profiles.map((profile) => [profile.id, profile.defaultRefreshIntervalHours]));
   }
 
   async updateProfile(userId: string, dto: UpdateUserProfileDto): Promise<UserProfile> {

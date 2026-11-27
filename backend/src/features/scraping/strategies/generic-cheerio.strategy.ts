@@ -8,6 +8,8 @@ import type {
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
+const FETCH_TIMEOUT_MS = 15_000;
+
 interface JsonLdOffer {
   price?: unknown;
   lowPrice?: unknown;
@@ -25,14 +27,7 @@ interface JsonLdProduct {
 @Injectable()
 export class GenericCheerioStrategy implements ScraperStrategy {
   async scrape(url: string): Promise<ScrapeResult> {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to fetch page: HTTP ${response.status}`);
-    }
-
-    const html = await response.text();
+    const html = await this.fetchPage(url);
     const $ = cheerio.load(html);
 
     const fromJsonLd = this.extractFromJsonLd($);
@@ -48,6 +43,26 @@ export class GenericCheerioStrategy implements ScraperStrategy {
       name: priceData.name ?? this.extractTitle($),
       imageUrl: priceData.imageUrl ?? this.extractImage($),
     };
+  }
+
+  private async fetchPage(url: string): Promise<string> {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch page: HTTP ${response.status}`);
+      }
+      return await response.text();
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TimeoutError') {
+        throw new Error(`Page did not respond within ${FETCH_TIMEOUT_MS / 1000} seconds`, {
+          cause: error,
+        });
+      }
+      throw error;
+    }
   }
 
   private extractFromJsonLd($: cheerio.CheerioAPI): ScrapeResult | null {

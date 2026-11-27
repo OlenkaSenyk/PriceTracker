@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { CreateProductDto } from '@/features/products/dto/create-product.dto.js';
 import { UpdateProductDto } from '@/features/products/dto/update-product.dto.js';
 import { Product } from '@/features/products/entities/product.entity.js';
@@ -29,6 +29,13 @@ export class ProductsService {
     return this.productsRepository.find({
       where: { userId },
       order: { createdAt: 'DESC' },
+    });
+  }
+
+  findNotPaused(): Promise<Product[]> {
+    return this.productsRepository.find({
+      where: { status: Not(ProductStatus.PAUSED) },
+      order: { lastCheckedAt: { direction: 'ASC', nulls: 'FIRST' } },
     });
   }
 
