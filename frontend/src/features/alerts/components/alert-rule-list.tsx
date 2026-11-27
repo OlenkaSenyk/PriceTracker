@@ -1,0 +1,91 @@
+'use client';
+
+import { Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { EmptyState } from '@/components/empty-state';
+import { ListSkeleton } from '@/components/list-skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import {
+  useAlertRules,
+  useDeleteAlertRule,
+  useUpdateAlertRule,
+} from '@/features/alerts/hooks/use-alert-rules';
+import type { AlertRule } from '@/features/alerts/types/alert-rule';
+import { formatPrice } from '@/lib/format';
+
+const CHANNEL_LABELS: Record<AlertRule['channel'], string> = {
+  email: 'Email',
+  telegram: 'Telegram',
+};
+
+function describeRule(rule: AlertRule): string {
+  if (rule.ruleType === 'price_below') {
+    if (!rule.thresholdValue) return 'Ціна нижче порогу';
+    return `Ціна ≤ ${formatPrice(rule.thresholdValue, rule.product?.currency ?? null)}`;
+  }
+  if (rule.ruleType === 'percent_drop') {
+    return `Знижка ≥ ${rule.thresholdValue ?? '?'}%`;
+  }
+  return 'Будь-яка зміна ціни';
+}
+
+export function AlertRuleList() {
+  const { data: rules, isLoading } = useAlertRules();
+  const updateRule = useUpdateAlertRule();
+  const deleteRule = useDeleteAlertRule();
+
+  function handleDelete(rule: AlertRule) {
+    if (confirm('Видалити це правило?')) {
+      deleteRule.mutate(rule.id);
+    }
+  }
+
+  if (isLoading) {
+    return <ListSkeleton rows={3} rowClassName="h-16" />;
+  }
+
+  if (!rules || rules.length === 0) {
+    return (
+      <EmptyState
+        title="Правил ще немає"
+        description="Додай перше правило, щоб знати, коли ціна впаде"
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {rules.map((rule) => (
+        <div
+          key={rule.id}
+          className="flex items-center justify-between gap-4 rounded-xl border p-4"
+        >
+          <div className="min-w-0 flex-1">
+            <Link
+              href={`/products/${rule.productId}`}
+              className="truncate text-sm font-medium hover:underline"
+            >
+              {rule.product?.name ?? rule.product?.url ?? rule.productId}
+            </Link>
+            <p className="text-sm text-muted-foreground">{describeRule(rule)}</p>
+          </div>
+          <Badge variant="outline">{CHANNEL_LABELS[rule.channel]}</Badge>
+          <Switch
+            checked={rule.enabled}
+            onCheckedChange={(enabled) => updateRule.mutate({ id: rule.id, payload: { enabled } })}
+          />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => handleDelete(rule)}
+            title="Видалити"
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
+}

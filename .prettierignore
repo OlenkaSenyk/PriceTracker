@@ -1,0 +1,6 @@
+node_modules
+dist
+.next
+backend/src/database/migrations
+frontend/src/components/ui
+frontend/src/hooks/use-mobile.ts

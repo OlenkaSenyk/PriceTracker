@@ -1,0 +1,42 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
+import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
+import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
+import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
+import { AlertsService } from '@/features/alerts/alerts.service.js';
+import { UpdateAlertRuleDto } from '@/features/alerts/dto/update-alert-rule.dto.js';
+
+@UseGuards(SupabaseAuthGuard)
+@Controller('alert-rules')
+export class AlertRulesController {
+  constructor(private readonly alertsService: AlertsService) {}
+
+  @Get()
+  findAll(@CurrentUser() user: CurrentUserPayload) {
+    return this.alertsService.findAllForUser(user.id);
+  }
+
+  @Patch(':id')
+  update(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+    @Body() dto: UpdateAlertRuleDto,
+  ) {
+    return this.alertsService.update(user.id, id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.alertsService.remove(user.id, id);
+  }
+}

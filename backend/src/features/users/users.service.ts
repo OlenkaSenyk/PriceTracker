@@ -1,0 +1,41 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { UpdateUserProfileDto } from '@/features/users/dto/update-user-profile.dto.js';
+import { UserProfile } from '@/features/users/entities/user-profile.entity.js';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(UserProfile)
+    private readonly userProfilesRepository: Repository<UserProfile>,
+  ) {}
+
+  async getOrCreateProfile(userId: string): Promise<UserProfile> {
+    const existing = await this.userProfilesRepository.findOne({
+      where: { id: userId },
+    });
+    if (existing) {
+      return existing;
+    }
+    const profile = this.userProfilesRepository.create({ id: userId });
+    return this.userProfilesRepository.save(profile);
+  }
+
+  async updateProfile(userId: string, dto: UpdateUserProfileDto): Promise<UserProfile> {
+    const profile = await this.getOrCreateProfile(userId);
+    if (dto.displayName !== undefined) {
+      profile.displayName = dto.displayName;
+    }
+    if (dto.defaultCurrency !== undefined) {
+      profile.defaultCurrency = dto.defaultCurrency;
+    }
+    if (dto.timezone !== undefined) {
+      profile.timezone = dto.timezone;
+    }
+    if (dto.defaultRefreshIntervalHours !== undefined) {
+      profile.defaultRefreshIntervalHours = dto.defaultRefreshIntervalHours;
+    }
+    return this.userProfilesRepository.save(profile);
+  }
+}
