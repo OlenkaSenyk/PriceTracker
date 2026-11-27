@@ -13,7 +13,7 @@ import {
   useUpdateAlertRule,
 } from '@/features/alerts/hooks/use-alert-rules';
 import type { AlertRule } from '@/features/alerts/types/alert-rule';
-import { formatPrice } from '@/lib/format';
+import { formatDateTime, formatPrice } from '@/lib/format';
 
 const CHANNEL_LABELS: Record<AlertRule['channel'], string> = {
   email: 'Email',
@@ -26,7 +26,7 @@ function describeRule(rule: AlertRule): string {
     return `Ціна ≤ ${formatPrice(rule.thresholdValue, rule.product?.currency ?? null)}`;
   }
   if (rule.ruleType === 'percent_drop') {
-    return `Знижка ≥ ${rule.thresholdValue ?? '?'}%`;
+    return `Знижка ≥ ${rule.thresholdValue ?? '?'}% за одну перевірку`;
   }
   return 'Будь-яка зміна ціни';
 }
@@ -69,7 +69,10 @@ export function AlertRuleList() {
             >
               {rule.product?.name ?? rule.product?.url ?? rule.productId}
             </Link>
-            <p className="text-sm text-muted-foreground">{describeRule(rule)}</p>
+            <p className="text-sm text-muted-foreground">
+              {describeRule(rule)}
+              {rule.lastTriggeredAt && ` · спрацювало ${formatDateTime(rule.lastTriggeredAt)}`}
+            </p>
           </div>
           <Badge variant="outline">{CHANNEL_LABELS[rule.channel]}</Badge>
           <Switch

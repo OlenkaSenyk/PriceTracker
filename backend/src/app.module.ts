@@ -8,6 +8,7 @@ import { AuthModule } from './features/auth/auth.module.js';
 import { PriceHistoryModule } from './features/price-history/price-history.module.js';
 import { ProductsModule } from './features/products/products.module.js';
 import { ScrapingModule } from './features/scraping/scraping.module.js';
+import { TelegramModule } from './features/telegram/telegram.module.js';
 import { UsersModule } from './features/users/users.module.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { UsersModule } from './features/users/users.module.js';
     PriceHistoryModule,
     ScrapingModule,
     AlertsModule,
+    TelegramModule,
   ],
   controllers: [AppController],
   providers: [AppService],

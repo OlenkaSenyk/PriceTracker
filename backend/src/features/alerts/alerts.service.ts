@@ -55,6 +55,11 @@ export class AlertsService {
 
   async update(userId: string, id: string, dto: UpdateAlertRuleDto): Promise<AlertRule> {
     const rule = await this.findOne(userId, id);
+    const thresholdChanged =
+      dto.thresholdValue !== undefined && dto.thresholdValue !== Number(rule.thresholdValue);
+    if (thresholdChanged || (dto.enabled === true && !rule.enabled)) {
+      rule.lastTriggeredAt = null;
+    }
     if (dto.thresholdValue !== undefined) {
       rule.thresholdValue = String(dto.thresholdValue);
     }

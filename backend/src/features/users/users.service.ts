@@ -27,6 +27,17 @@ export class UsersService {
     return new Map(profiles.map((profile) => [profile.id, profile.defaultRefreshIntervalHours]));
   }
 
+  async findTelegramChatId(userId: string): Promise<string | null> {
+    const profile = await this.userProfilesRepository.findOne({ where: { id: userId } });
+    return profile?.telegramChatId ?? null;
+  }
+
+  async setTelegramChatId(userId: string, chatId: string | null): Promise<UserProfile> {
+    const profile = await this.getOrCreateProfile(userId);
+    profile.telegramChatId = chatId;
+    return this.userProfilesRepository.save(profile);
+  }
+
   async updateProfile(userId: string, dto: UpdateUserProfileDto): Promise<UserProfile> {
     const profile = await this.getOrCreateProfile(userId);
     if (dto.displayName !== undefined) {

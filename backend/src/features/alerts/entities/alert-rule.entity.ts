@@ -30,7 +30,7 @@ export class AlertRule {
   @Column({ type: 'numeric', name: 'threshold_value', nullable: true })
   thresholdValue: string | null;
 
-  @Column({ type: 'enum', enum: AlertChannel, default: AlertChannel.EMAIL })
+  @Column({ type: 'enum', enum: AlertChannel, default: AlertChannel.TELEGRAM })
   channel: AlertChannel;
 
   @Column({ type: 'boolean', default: true })

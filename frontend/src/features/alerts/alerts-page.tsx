@@ -1,8 +1,7 @@
-import { Info } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AddAlertRuleDialog } from '@/features/alerts/components/add-alert-rule-dialog';
 import { AlertRuleList } from '@/features/alerts/components/alert-rule-list';
+import { TelegramNotice } from '@/features/alerts/components/telegram-notice';
 
 export default function AlertsPage() {
   return (
@@ -12,13 +11,7 @@ export default function AlertsPage() {
         description="Правила, за якими можна дізнатись про зниження ціни"
         action={<AddAlertRuleDialog />}
       />
-      <Alert>
-        <Info className="size-4" />
-        <AlertDescription>
-          Правила поки лише зберігаються — автоматична перевірка цін і надсилання сповіщень
-          запрацюють, коли підключимо періодичний фоновий рефреш.
-        </AlertDescription>
-      </Alert>
+      <TelegramNotice />
       <AlertRuleList />
     </div>
   );

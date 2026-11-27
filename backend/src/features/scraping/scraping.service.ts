@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AlertNotifierService } from '@/features/alerts/alert-notifier.service.js';
 import { GenericCheerioStrategy } from '@/features/scraping/strategies/generic-cheerio.strategy.js';
 import type { ScrapeResult } from '@/features/scraping/types/scrape-result.type.js';
 import { PriceHistoryService } from '@/features/price-history/price-history.service.js';
@@ -11,6 +12,7 @@ export class ScrapingService {
     private readonly cheerioStrategy: GenericCheerioStrategy,
     private readonly productsService: ProductsService,
     private readonly priceHistoryService: PriceHistoryService,
+    private readonly alertNotifierService: AlertNotifierService,
   ) {}
 
   scrape(url: string): Promise<ScrapeResult> {
@@ -19,6 +21,10 @@ export class ScrapingService {
 
   async refreshProduct(userId: string, productId: string): Promise<Product> {
     const product = await this.productsService.findOne(userId, productId);
+    const previous = {
+      price: product.currentPrice === null ? null : Number(product.currentPrice),
+      currency: product.currency,
+    };
     try {
       const result = await this.scrape(product.url);
       await this.priceHistoryService.record(product, {
@@ -32,7 +38,9 @@ export class ScrapingService {
         product,
         error instanceof Error ? error.message : 'Unknown scraping error',
       );
+      return this.productsService.findOne(userId, productId);
     }
+    await this.alertNotifierService.notify(product, previous);
     return this.productsService.findOne(userId, productId);
   }
 }

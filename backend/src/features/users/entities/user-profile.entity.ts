@@ -36,6 +36,9 @@ export class UserProfile {
   })
   defaultRefreshIntervalHours: number;
 
+  @Column({ type: 'varchar', name: 'telegram_chat_id', nullable: true })
+  telegramChatId: string | null;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 

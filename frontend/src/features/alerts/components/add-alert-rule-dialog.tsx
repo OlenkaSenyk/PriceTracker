@@ -39,6 +39,11 @@ const RULE_TYPE_LABELS: Record<CreateAlertRuleFormValues['ruleType'], string> = 
   any_change: 'Будь-яка зміна ціни',
 };
 
+const CHANNEL_LABELS: Record<CreateAlertRuleFormValues['channel'], string> = {
+  telegram: 'Telegram',
+  email: 'Email (пізніше)',
+};
+
 export function AddAlertRuleDialog() {
   const [open, setOpen] = useState(false);
   const { data: products } = useProducts();
@@ -51,10 +56,14 @@ export function AddAlertRuleDialog() {
     formState: { errors, isSubmitting },
   } = useForm<CreateAlertRuleFormValues>({
     resolver: zodResolver(createAlertRuleFormSchema),
-    defaultValues: { channel: 'email', ruleType: 'price_below' },
+    defaultValues: { channel: 'telegram', ruleType: 'price_below' },
   });
 
   const ruleType = useWatch({ control, name: 'ruleType' });
+  const productItems = (products ?? []).map((product) => ({
+    value: product.id,
+    label: product.name ?? product.url,
+  }));
 
   async function onSubmit(values: CreateAlertRuleFormValues) {
     try {
@@ -83,10 +92,7 @@ export function AddAlertRuleDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Нове правило сповіщення</DialogTitle>
-          <DialogDescription>
-            Сповіщення поки не надсилаються автоматично — це запрацює, коли підключимо періодичну
-            перевірку цін.
-          </DialogDescription>
+          <DialogDescription>Правило перевіряється після кожного оновлення ціни.</DialogDescription>
         </DialogHeader>
         <form
           id="add-alert-rule-form"
@@ -98,14 +104,18 @@ export function AddAlertRuleDialog() {
               control={control}
               name="productId"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  items={productItems}
+                  value={field.value ?? null}
+                  onValueChange={field.onChange}
+                >
                   <SelectTrigger id="productId" className="w-full">
                     <SelectValue placeholder="Обери товар" />
                   </SelectTrigger>
                   <SelectContent>
-                    {(products ?? []).map((product) => (
-                      <SelectItem key={product.id} value={product.id}>
-                        {product.name ?? product.url}
+                    {productItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -118,7 +128,7 @@ export function AddAlertRuleDialog() {
               control={control}
               name="ruleType"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select items={RULE_TYPE_LABELS} value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger id="ruleType" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -137,6 +147,7 @@ export function AddAlertRuleDialog() {
             <FormField
               id="thresholdValue"
               label={ruleType === 'price_below' ? 'Поріг ціни' : 'Відсоток зниження'}
+              hint={ruleType === 'percent_drop' ? 'Порівняно з попередньою перевіркою' : undefined}
               error={errors.thresholdValue?.message}
             >
               <Input
@@ -154,13 +165,15 @@ export function AddAlertRuleDialog() {
               control={control}
               name="channel"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select items={CHANNEL_LABELS} value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger id="channel" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="email">Email</SelectItem>
-                    <SelectItem value="telegram">Telegram</SelectItem>
+                    <SelectItem value="telegram">{CHANNEL_LABELS.telegram}</SelectItem>
+                    <SelectItem value="email" disabled>
+                      {CHANNEL_LABELS.email}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               )}

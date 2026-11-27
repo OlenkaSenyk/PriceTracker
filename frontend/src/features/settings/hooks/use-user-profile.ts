@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getMyProfile, updateMyProfile, type UpdateUserProfilePayload } from '@/lib/api/users';
 
-const PROFILE_KEY = ['profile', 'me'];
+export const PROFILE_KEY = ['profile', 'me'];
 
 export function useUserProfile() {
   return useQuery({ queryKey: PROFILE_KEY, queryFn: getMyProfile });
