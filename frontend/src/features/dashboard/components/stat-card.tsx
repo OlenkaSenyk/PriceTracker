@@ -22,10 +22,10 @@ export function StatCard({
 }) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-4">
+      <CardContent className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
         <div
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-xl',
+            'flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-11',
             TONE_CLASS[tone],
           )}
         >

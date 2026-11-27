@@ -60,12 +60,12 @@ export function AlertRuleList() {
       {rules.map((rule) => (
         <div
           key={rule.id}
-          className="flex items-center justify-between gap-4 rounded-xl border p-4"
+          className="flex flex-col gap-3 rounded-xl border p-4 md:flex-row md:items-center md:gap-4"
         >
           <div className="min-w-0 flex-1">
             <Link
               href={`/products/${rule.productId}`}
-              className="truncate text-sm font-medium hover:underline"
+              className="line-clamp-2 text-sm font-medium wrap-anywhere hover:underline md:line-clamp-1"
             >
               {rule.product?.name ?? rule.product?.url ?? rule.productId}
             </Link>
@@ -74,19 +74,25 @@ export function AlertRuleList() {
               {rule.lastTriggeredAt && ` · спрацювало ${formatDateTime(rule.lastTriggeredAt)}`}
             </p>
           </div>
-          <Badge variant="outline">{CHANNEL_LABELS[rule.channel]}</Badge>
-          <Switch
-            checked={rule.enabled}
-            onCheckedChange={(enabled) => updateRule.mutate({ id: rule.id, payload: { enabled } })}
-          />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => handleDelete(rule)}
-            title="Видалити"
-          >
-            <Trash2 className="size-4" />
-          </Button>
+          <div className="flex items-center gap-4 border-t pt-3 md:border-t-0 md:pt-0">
+            <Badge variant="outline">{CHANNEL_LABELS[rule.channel]}</Badge>
+            <Switch
+              className="ml-auto md:ml-0"
+              checked={rule.enabled}
+              onCheckedChange={(enabled) =>
+                updateRule.mutate({ id: rule.id, payload: { enabled } })
+              }
+            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="size-10 md:size-7"
+              onClick={() => handleDelete(rule)}
+              title="Видалити"
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
         </div>
       ))}
     </div>

@@ -17,6 +17,7 @@ import {
   useRefreshProduct,
 } from '@/features/products/hooks/use-products';
 import { confirmProductDeletion } from '@/features/products/lib/confirm-product-deletion';
+import { cn } from '@/lib/utils';
 
 const RANGE_OPTIONS: { value: PriceHistoryRange; label: string }[] = [
   { value: '24h', label: '24 год' },
@@ -71,7 +72,7 @@ export function ProductDetails({ productId }: { productId: string }) {
       />
       <div className="flex flex-col gap-4">
         <Tabs value={range} onValueChange={(value) => setRange(value as PriceHistoryRange)}>
-          <TabsList>
+          <TabsList className="w-full sm:w-fit">
             {RANGE_OPTIONS.map((option) => (
               <TabsTrigger key={option.value} value={option.value}>
                 {option.label}
@@ -79,8 +80,13 @@ export function ProductDetails({ productId }: { productId: string }) {
             ))}
           </TabsList>
         </Tabs>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className={hasHistory || isHistoryLoading ? 'lg:col-span-2' : ''}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div
+            className={cn(
+              'min-w-0',
+              hasHistory || isHistoryLoading ? 'lg:col-span-2' : 'lg:col-span-3',
+            )}
+          >
             <PriceHistoryChart
               snapshots={snapshots}
               currency={product.currency}

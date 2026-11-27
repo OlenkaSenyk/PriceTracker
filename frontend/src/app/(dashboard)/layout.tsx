@@ -7,11 +7,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <Suspense>
           <AppHeader />
         </Suspense>
-        <main className="mx-auto w-full max-w-5xl flex-1 p-6">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

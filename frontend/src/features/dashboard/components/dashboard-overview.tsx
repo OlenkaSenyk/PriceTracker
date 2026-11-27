@@ -37,7 +37,7 @@ export function DashboardOverview() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 w-full" />
           ))}
@@ -57,7 +57,7 @@ export function DashboardOverview() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Всього товарів" value={list.length} icon={Package} />
         <StatCard label="Активні" value={activeCount} icon={PlayCircle} tone="success" />
         <StatCard label="Знижки зараз" value={deals.length} icon={Tag} tone="warning" />
@@ -75,7 +75,7 @@ export function DashboardOverview() {
           description='Додай перший товар на сторінці "Товари", щоб побачити статистику тут'
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Останні додані</CardTitle>
@@ -109,10 +109,12 @@ export function DashboardOverview() {
               ) : (
                 deals.slice(0, 5).map((product) => (
                   <ProductRow key={product.id} product={product}>
-                    <p className="truncate text-sm font-medium">{product.name ?? product.url}</p>
+                    <p className="min-w-0 truncate text-sm font-medium">
+                      {product.name ?? product.url}
+                    </p>
                     <Badge
                       variant="outline"
-                      className="border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      className="shrink-0 border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     >
                       {formatPrice(product.currentPrice, product.currency)}
                     </Badge>
@@ -132,7 +134,7 @@ export function DashboardOverview() {
                   <ProductRow key={product.id} product={product}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{product.name ?? product.url}</p>
-                      <p className="truncate text-xs text-destructive">{product.lastError}</p>
+                      <p className="line-clamp-2 text-xs text-destructive">{product.lastError}</p>
                     </div>
                     <ProductStatusBadge status={product.status} />
                   </ProductRow>

@@ -7,6 +7,13 @@ export function formatPrice(amount: string | number | null, currency: string | n
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(value);
 }
 
+export function formatAxisPrice(value: number): string {
+  return new Intl.NumberFormat(LOCALE, {
+    notation: Math.abs(value) >= 100_000 ? 'compact' : 'standard',
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 export function formatDateTime(value: string | null): string {
   if (!value) return '—';
   return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(

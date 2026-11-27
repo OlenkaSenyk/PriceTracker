@@ -29,30 +29,32 @@ export function ProductInfoCard({
           <img
             src={product.imageUrl}
             alt={product.name ?? product.sourceDomain}
-            className="size-24 shrink-0 rounded-lg border bg-muted object-contain p-1"
+            className="h-40 w-full shrink-0 rounded-lg border bg-muted object-contain p-1 sm:size-24"
           />
         ) : (
           <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border bg-muted text-center text-xs text-muted-foreground">
             Немає фото
           </div>
         )}
-        <div className="flex flex-1 flex-col gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-bold">{product.name ?? product.url}</h1>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:justify-between">
+            <div className="max-w-full min-w-0">
+              <h1 className="text-lg font-bold wrap-anywhere md:text-xl">
+                {product.name ?? product.url}
+              </h1>
               <a
                 href={product.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"
+                className="inline-flex max-w-full items-center gap-1 text-sm text-muted-foreground hover:underline"
               >
-                {product.sourceDomain}
-                <ExternalLink className="size-3" />
+                <span className="truncate">{product.sourceDomain}</span>
+                <ExternalLink className="size-3 shrink-0" />
               </a>
             </div>
             <ProductStatusBadge status={product.status} />
           </div>
-          <div className="flex flex-wrap gap-6">
+          <div className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:gap-6">
             <div>
               <p className="text-xs text-muted-foreground">Поточна ціна</p>
               <p className="text-lg font-semibold">
@@ -65,16 +67,22 @@ export function ProductInfoCard({
                 {formatPrice(product.targetPrice, product.currency)}
               </p>
             </div>
-            <div>
+            <div className="col-span-2">
               <p className="text-xs text-muted-foreground">Оновлено</p>
               <p className="text-lg font-semibold">{formatDateTime(product.lastCheckedAt)}</p>
             </div>
           </div>
           {product.status === 'error' && product.lastError && (
-            <p className="text-sm text-destructive">{product.lastError}</p>
+            <p className="text-sm wrap-anywhere text-destructive">{product.lastError}</p>
           )}
-          <div className="flex gap-2 pt-1">
-            <Button variant="outline" size="sm" onClick={onRefresh} disabled={isRefreshing}>
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="col-span-2"
+            >
               <RefreshCw className={cn('size-4', isRefreshing && 'animate-spin')} />
               Оновити зараз
             </Button>

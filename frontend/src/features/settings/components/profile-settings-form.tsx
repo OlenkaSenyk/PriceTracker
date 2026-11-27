@@ -65,7 +65,7 @@ export function ProfileSettingsForm() {
     <Card>
       <CardHeader>
         <CardTitle>Профіль</CardTitle>
-        {email && <CardDescription>Акаунт: {email}</CardDescription>}
+        {email && <CardDescription className="wrap-anywhere">Акаунт: {email}</CardDescription>}
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">

@@ -9,7 +9,7 @@ export function AuthNavbar() {
   const isSignIn = pathname === '/sign-in';
 
   return (
-    <header className="relative z-10 flex w-full items-center justify-between px-6 py-4 sm:px-10">
+    <header className="relative z-10 flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-10">
       <div className="flex items-center gap-2">
         <LineChart className="size-5 text-primary" />
         <span className="text-lg font-bold">PriceTracker</span>
@@ -17,7 +17,7 @@ export function AuthNavbar() {
       <p className="text-sm text-muted-foreground">
         {isSignIn ? (
           <>
-            Немає акаунту?{' '}
+            <span className="hidden sm:inline">Немає акаунту? </span>
             <Link
               href="/sign-up"
               className="font-medium text-primary underline-offset-4 hover:underline"
@@ -27,7 +27,7 @@ export function AuthNavbar() {
           </>
         ) : (
           <>
-            Вже є акаунт?{' '}
+            <span className="hidden sm:inline">Вже є акаунт? </span>
             <Link
               href="/sign-in"
               className="font-medium text-primary underline-offset-4 hover:underline"

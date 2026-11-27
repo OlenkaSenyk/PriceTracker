@@ -1,11 +1,9 @@
 'use client';
 
-import { Pause, Play, RefreshCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { EmptyState } from '@/components/empty-state';
 import { ListSkeleton } from '@/components/list-skeleton';
-import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -14,6 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { ProductActions } from '@/features/products/components/product-actions';
+import { ProductCard } from '@/features/products/components/product-card';
 import { ProductStatusBadge } from '@/features/products/components/product-status-badge';
 import {
   useDeleteProduct,
@@ -25,7 +25,6 @@ import { confirmProductDeletion } from '@/features/products/lib/confirm-product-
 import type { Product } from '@/features/products/types/product';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { toastApiError } from '@/lib/toast';
-import { cn } from '@/lib/utils';
 
 function matchesQuery(product: Product, query: string) {
   return [product.name, product.url, product.sourceDomain].some((field) =>
@@ -61,6 +60,17 @@ export function ProductListTable() {
     }
   }
 
+  function actionProps(product: Product) {
+    return {
+      product,
+      isRefreshing: refreshingId === product.id,
+      isDeleting: deletingId === product.id,
+      onRefresh: () => refreshProduct.mutate(product.id),
+      onToggleStatus: handleToggleStatus,
+      onDelete: handleDelete,
+    };
+  }
+
   if (isLoading) {
     return <ListSkeleton rows={4} rowClassName="h-12" />;
   }
@@ -79,72 +89,48 @@ export function ProductListTable() {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Товар</TableHead>
-          <TableHead>Джерело</TableHead>
-          <TableHead>Ціна</TableHead>
-          <TableHead>Оновлено</TableHead>
-          <TableHead>Статус</TableHead>
-          <TableHead className="text-right">Дії</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <>
+      <ul className="flex flex-col gap-3 lg:hidden">
         {filteredProducts.map((product) => (
-          <TableRow key={product.id}>
-            <TableCell className="max-w-60 truncate font-medium">
-              <Link href={`/products/${product.id}`} className="hover:underline">
-                {product.name ?? product.url}
-              </Link>
-            </TableCell>
-            <TableCell className="text-muted-foreground">{product.sourceDomain}</TableCell>
-            <TableCell>{formatPrice(product.currentPrice, product.currency)}</TableCell>
-            <TableCell className="text-muted-foreground">
-              {formatDateTime(product.lastCheckedAt)}
-            </TableCell>
-            <TableCell>
-              <ProductStatusBadge status={product.status} />
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => refreshProduct.mutate(product.id)}
-                  disabled={refreshingId === product.id}
-                  title="Оновити ціну зараз"
-                >
-                  <RefreshCw
-                    className={cn('size-4', refreshingId === product.id && 'animate-spin')}
-                  />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => handleToggleStatus(product)}
-                  title={product.status === 'paused' ? 'Відновити' : 'Призупинити'}
-                >
-                  {product.status === 'paused' ? (
-                    <Play className="size-4" />
-                  ) : (
-                    <Pause className="size-4" />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => handleDelete(product)}
-                  disabled={deletingId === product.id}
-                  title="Видалити"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
+          <ProductCard key={product.id} {...actionProps(product)} />
         ))}
-      </TableBody>
-    </Table>
+      </ul>
+      <div className="hidden lg:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Товар</TableHead>
+              <TableHead>Джерело</TableHead>
+              <TableHead>Ціна</TableHead>
+              <TableHead>Оновлено</TableHead>
+              <TableHead>Статус</TableHead>
+              <TableHead className="text-right">Дії</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredProducts.map((product) => (
+              <TableRow key={product.id}>
+                <TableCell className="max-w-60 truncate font-medium">
+                  <Link href={`/products/${product.id}`} className="hover:underline">
+                    {product.name ?? product.url}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-muted-foreground">{product.sourceDomain}</TableCell>
+                <TableCell>{formatPrice(product.currentPrice, product.currency)}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {formatDateTime(product.lastCheckedAt)}
+                </TableCell>
+                <TableCell>
+                  <ProductStatusBadge status={product.status} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <ProductActions {...actionProps(product)} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
   );
 }

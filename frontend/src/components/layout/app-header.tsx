@@ -53,9 +53,9 @@ export function AppHeader() {
   const initials = email ? email.slice(0, 2).toUpperCase() : '··';
 
   return (
-    <header className="flex items-center gap-4 border-b px-4 py-3">
-      <SidebarTrigger />
-      <div className="relative w-full max-w-sm">
+    <header className="flex items-center gap-3 border-b px-4 py-3 md:gap-4">
+      <SidebarTrigger className="size-10 md:size-7" />
+      <div className="relative min-w-0 flex-1 md:max-w-sm">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Пошук товарів..."
@@ -64,7 +64,7 @@ export function AppHeader() {
           onChange={(e) => handleSearch(e.target.value)}
         />
       </div>
-      <div className="flex-1" />
+      <div className="hidden flex-1 md:block" />
       <DropdownMenu>
         <DropdownMenuTrigger className="rounded-full">
           <Avatar>

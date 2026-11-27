@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { PriceSnapshot } from '@/features/price-history/types/price-snapshot';
-import { formatDateTime, formatPrice, formatShortDate } from '@/lib/format';
+import { formatAxisPrice, formatDateTime, formatPrice, formatShortDate } from '@/lib/format';
 
 export function PriceHistoryChart({
   snapshots,
@@ -28,7 +28,7 @@ export function PriceHistoryChart({
 
   if (!snapshots || snapshots.length === 0) {
     return (
-      <div className="flex h-72 flex-col items-center justify-center gap-1 rounded-xl border text-center">
+      <div className="flex h-72 flex-col items-center justify-center gap-1 rounded-xl border px-4 text-center">
         <p className="text-sm font-medium">Ще немає історії цін</p>
         <p className="text-sm text-muted-foreground">
           Натисни &quot;Оновити зараз&quot;, щоб зробити перший запис
@@ -43,7 +43,7 @@ export function PriceHistoryChart({
   }));
 
   return (
-    <div className="h-72 w-full rounded-xl border p-4">
+    <div className="h-72 w-full rounded-xl border p-2 md:p-4">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -54,7 +54,8 @@ export function PriceHistoryChart({
             tickLine={false}
           />
           <YAxis
-            width={70}
+            width="auto"
+            tickFormatter={formatAxisPrice}
             className="text-xs fill-muted-foreground"
             tickLine={false}
             domain={['auto', 'auto']}

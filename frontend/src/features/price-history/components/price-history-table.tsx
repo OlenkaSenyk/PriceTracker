@@ -42,7 +42,7 @@ export function PriceHistoryTable({
       <TableBody>
         {sorted.map((snapshot) => (
           <TableRow key={snapshot.id}>
-            <TableCell className="text-muted-foreground">
+            <TableCell className="whitespace-normal text-muted-foreground">
               {formatDateTime(snapshot.checkedAt)}
             </TableCell>
             <TableCell>{formatPrice(snapshot.price, snapshot.currency)}</TableCell>
