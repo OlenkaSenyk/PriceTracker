@@ -1,24 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import { fetchPage } from '@/features/scraping/lib/fetch-page.js';
+import { isSamePage } from '@/features/scraping/lib/is-same-page.js';
+import { isUnavailable } from '@/features/scraping/lib/is-unavailable.js';
+import type { JsonLdProduct } from '@/features/scraping/types/json-ld.type.js';
 import type {
   ScrapeResult,
   ScraperStrategy,
 } from '@/features/scraping/types/scrape-result.type.js';
 
-interface JsonLdOffer {
-  price?: unknown;
-  lowPrice?: unknown;
-  priceCurrency?: unknown;
-}
-
-interface JsonLdProduct {
-  '@type'?: unknown;
-  '@graph'?: unknown;
-  name?: unknown;
-  image?: unknown;
-  offers?: JsonLdOffer | JsonLdOffer[];
-}
+const OUT_OF_STOCK_MESSAGE = 'Немає в наявності';
 
 @Injectable()
 export class GenericCheerioStrategy implements ScraperStrategy {
@@ -26,7 +17,7 @@ export class GenericCheerioStrategy implements ScraperStrategy {
     const html = await fetchPage(url);
     const $ = cheerio.load(html);
 
-    const fromJsonLd = this.extractFromJsonLd($);
+    const fromJsonLd = this.extractFromJsonLd($, url);
     const fromOpenGraph = fromJsonLd ? null : this.extractFromOpenGraph($);
     const priceData = fromJsonLd ?? fromOpenGraph;
 
@@ -41,7 +32,7 @@ export class GenericCheerioStrategy implements ScraperStrategy {
     };
   }
 
-  private extractFromJsonLd($: cheerio.CheerioAPI): ScrapeResult | null {
+  private extractFromJsonLd($: cheerio.CheerioAPI, pageUrl: string): ScrapeResult | null {
     const scripts = $('script[type="application/ld+json"]').toArray();
     for (const script of scripts) {
       let parsed: unknown;
@@ -52,7 +43,7 @@ export class GenericCheerioStrategy implements ScraperStrategy {
       }
       const candidates = Array.isArray(parsed) ? parsed : [parsed];
       for (const candidate of candidates) {
-        const found = this.findProductNode(candidate);
+        const found = this.findProductNode(candidate, pageUrl);
         if (found) {
           return found;
         }
@@ -61,7 +52,7 @@ export class GenericCheerioStrategy implements ScraperStrategy {
     return null;
   }
 
-  private findProductNode(node: unknown): ScrapeResult | null {
+  private findProductNode(node: unknown, pageUrl: string): ScrapeResult | null {
     if (!node || typeof node !== 'object') {
       return null;
     }
@@ -69,29 +60,64 @@ export class GenericCheerioStrategy implements ScraperStrategy {
     const types = Array.isArray(obj['@type']) ? obj['@type'] : [obj['@type']];
 
     if (types.includes('Product')) {
-      const offer = Array.isArray(obj.offers) ? obj.offers[0] : obj.offers;
-      const price = offer?.price ?? offer?.lowPrice;
-      const currency = offer?.priceCurrency;
-      if (price != null && currency != null && !Number.isNaN(Number(price))) {
-        const image = Array.isArray(obj.image) ? obj.image[0] : obj.image;
-        return {
-          price: Number(price),
-          currency: String(currency),
-          name: typeof obj.name === 'string' ? obj.name : undefined,
-          imageUrl: typeof image === 'string' ? image : undefined,
-        };
+      const found = this.readProduct(obj);
+      if (found) {
+        return found;
+      }
+    }
+
+    if (types.includes('ProductGroup')) {
+      const variant = this.findVariant(obj, pageUrl);
+      const found = variant ? this.readProduct(variant) : null;
+      if (found) {
+        return found;
       }
     }
 
     if (Array.isArray(obj['@graph'])) {
       for (const child of obj['@graph']) {
-        const found = this.findProductNode(child);
+        const found = this.findProductNode(child, pageUrl);
         if (found) {
           return found;
         }
       }
     }
     return null;
+  }
+
+  private findVariant(group: JsonLdProduct, pageUrl: string): JsonLdProduct | undefined {
+    const variants = [group.hasVariant ?? []].flat();
+    if (variants.length === 1) {
+      return variants[0];
+    }
+    return variants.find((variant) => {
+      const address = variant.url ?? [variant.offers ?? []].flat()[0]?.url;
+      return typeof address === 'string' && isSamePage(address, pageUrl);
+    });
+  }
+
+  private readProduct(product: JsonLdProduct): ScrapeResult | null {
+    const offers = [product.offers ?? []].flat();
+    if (offers.length === 0) {
+      return null;
+    }
+    const offer = offers.find((item) => !isUnavailable(item.availability));
+    if (!offer) {
+      throw new Error(OUT_OF_STOCK_MESSAGE);
+    }
+
+    const price = offer.price ?? offer.lowPrice;
+    const currency = offer.priceCurrency;
+    if (price == null || currency == null || Number.isNaN(Number(price))) {
+      return null;
+    }
+    const image = Array.isArray(product.image) ? product.image[0] : product.image;
+    return {
+      price: Number(price),
+      currency: String(currency),
+      name: typeof product.name === 'string' ? product.name : undefined,
+      imageUrl: typeof image === 'string' ? image : undefined,
+    };
   }
 
   private extractFromOpenGraph($: cheerio.CheerioAPI): ScrapeResult | null {
