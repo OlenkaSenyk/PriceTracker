@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorState } from '@/components/error-state';
 import { ListSkeleton } from '@/components/list-skeleton';
 import { Pagination } from '@/components/pagination';
 import {
@@ -23,13 +24,21 @@ export function PriceHistoryTable({
   range: PriceHistoryRange;
 }) {
   const [page, setPage] = usePage(range);
-  const { data, isLoading, isPlaceholderData } = usePriceHistoryPage(productId, range, page);
+  const { data, isPending, isPlaceholderData, refetch } = usePriceHistoryPage(
+    productId,
+    range,
+    page,
+  );
 
-  if (isLoading) {
+  if (isPending) {
     return <ListSkeleton rows={3} rowClassName="h-10" />;
   }
 
-  if (!data || data.total === 0) {
+  if (!data) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
+
+  if (data.total === 0) {
     return null;
   }
 

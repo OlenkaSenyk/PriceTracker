@@ -1,6 +1,8 @@
 import { ValidationPipe, type ExecutionContext, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
+import { RATE_LIMIT_OPTIONS } from '@/common/throttling/rate-limits.js';
 import { AlertRulesController } from '@/features/alerts/alert-rules.controller.js';
 import { AlertsService } from '@/features/alerts/alerts.service.js';
 import { ProductAlertRulesController } from '@/features/alerts/product-alert-rules.controller.js';
@@ -21,6 +23,7 @@ describe('API input validation (e2e)', () => {
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot(RATE_LIMIT_OPTIONS)],
       controllers: [
         HealthController,
         ProductsController,
@@ -41,14 +44,15 @@ describe('API input validation (e2e)', () => {
           },
         },
         { provide: PriceHistoryService, useValue: { findPage, findChart: () => [] } },
-        { provide: ScrapingService, useValue: {} },
+        { provide: ScrapingService, useValue: { refreshProduct: () => ({ id }) } },
         { provide: AlertsService, useValue: { findPageForUser: findPage } },
       ],
     })
       .overrideGuard(SupabaseAuthGuard)
       .useValue({
         canActivate: (context: ExecutionContext) => {
-          context.switchToHttp().getRequest().user = { id };
+          const request = context.switchToHttp().getRequest();
+          request.user = { id: request.headers['x-test-user'] ?? id };
           return true;
         },
       })
@@ -107,6 +111,19 @@ describe('API input validation (e2e)', () => {
   it('rejects an unknown history range', async () => {
     await request(app.getHttpServer()).get(`/products/${id}/snapshots?range=1y`).expect(400);
     await request(app.getHttpServer()).get(`/products/${id}/snapshots/chart?range=1y`).expect(400);
+  });
+
+  it('limits how often one user can refresh a price', async () => {
+    const refresh = (user: string) =>
+      request(app.getHttpServer()).post(`/products/${id}/refresh`).set('x-test-user', user);
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await refresh('busy').expect(201);
+    }
+
+    const blocked = await refresh('busy').expect(429);
+    expect(blocked.body.message).toContain('Забагато запитів');
+    await refresh('calm').expect(201);
   });
 
   it('answers the health check', async () => {

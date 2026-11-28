@@ -40,6 +40,32 @@ describe('UsersService.getOrCreateProfile', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('does not bring back a name the user has cleared', async () => {
+    const { service } = setup({ id: 'user', displayName: 'Janey' });
+    const cleared = await service.updateProfile('user', { displayName: null });
+    const { service: later, save } = setup(cleared);
+
+    await later.getOrCreateProfile('user', 'Jane Doe');
+
+    expect(cleared.displayName).toBe('');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('ignores null for the values that cannot be empty', async () => {
+    const { service } = setup({
+      id: 'user',
+      defaultCurrency: 'PLN',
+      defaultRefreshIntervalHours: 6,
+    });
+
+    const profile = await service.updateProfile('user', {
+      defaultCurrency: null as unknown as string,
+      defaultRefreshIntervalHours: null as unknown as number,
+    });
+
+    expect(profile).toMatchObject({ defaultCurrency: 'PLN', defaultRefreshIntervalHours: 6 });
+  });
+
   it('accepts only a non-empty text as the name', () => {
     expect(getFullName({ full_name: '  Jane  ' })).toBe('Jane');
     expect(getFullName({ full_name: '   ' })).toBeUndefined();

@@ -6,14 +6,14 @@ export class UpdateProductDto {
   @IsOptional()
   @IsNotEmpty()
   @MaxLength(255)
-  name?: string;
+  name?: string | null;
 
   @IsOptional()
   @IsPositive()
-  targetPrice?: number;
+  targetPrice?: number | null;
 
   @IsOptionalRefreshInterval()
-  refreshIntervalHours?: number;
+  refreshIntervalHours?: number | null;
 
   @IsOptional()
   @IsEnum(ProductStatus)

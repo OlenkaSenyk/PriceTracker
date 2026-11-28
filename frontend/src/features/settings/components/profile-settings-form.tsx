@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { ErrorState } from '@/components/error-state';
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +19,7 @@ import { toastApiError } from '@/lib/toast';
 import { toOptionalNumber } from '@/lib/validation';
 
 export function ProfileSettingsForm() {
-  const { data: profile, isLoading } = useUserProfile();
+  const { data: profile, isPending, refetch } = useUserProfile();
   const updateProfile = useUpdateUserProfile();
   const email = useCurrentUserEmail();
 
@@ -42,9 +43,9 @@ export function ProfileSettingsForm() {
   async function onSubmit(values: ProfileFormValues) {
     try {
       await updateProfile.mutateAsync({
-        displayName: values.displayName || undefined,
+        displayName: values.displayName?.trim() || null,
         defaultCurrency: values.defaultCurrency?.toUpperCase() || undefined,
-        timezone: values.timezone || undefined,
+        timezone: values.timezone?.trim() || null,
         defaultRefreshIntervalHours: toOptionalNumber(values.defaultRefreshIntervalHours),
       });
       toast.success('Профіль оновлено');
@@ -57,8 +58,12 @@ export function ProfileSettingsForm() {
     setValue('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <Skeleton className="h-96 w-full" />;
+  }
+
+  if (!profile) {
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   return (

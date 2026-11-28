@@ -40,7 +40,8 @@ export class ScrapingService {
       );
       return this.productsService.findOne(userId, productId);
     }
-    await this.alertNotifierService.notify(product, previous);
-    return this.productsService.findOne(userId, productId);
+    const updated = await this.productsService.findOne(userId, productId);
+    await this.alertNotifierService.notify(updated, previous);
+    return updated;
   }
 }

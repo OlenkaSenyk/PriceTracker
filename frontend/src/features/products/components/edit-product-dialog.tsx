@@ -24,7 +24,7 @@ import {
 } from '@/features/products/schemas/product-schema';
 import type { Product } from '@/features/products/types/product';
 import { toastApiError } from '@/lib/toast';
-import { toOptionalNumber } from '@/lib/validation';
+import { toNullableNumber } from '@/lib/validation';
 
 export function EditProductDialog({ product }: { product: Product }) {
   const [open, setOpen] = useState(false);
@@ -47,9 +47,9 @@ export function EditProductDialog({ product }: { product: Product }) {
       await updateProduct.mutateAsync({
         id: product.id,
         payload: {
-          name: values.name || undefined,
-          targetPrice: toOptionalNumber(values.targetPrice),
-          refreshIntervalHours: toOptionalNumber(values.refreshIntervalHours),
+          name: values.name?.trim() || null,
+          targetPrice: toNullableNumber(values.targetPrice),
+          refreshIntervalHours: toNullableNumber(values.refreshIntervalHours),
         },
       });
       toast.success('Товар оновлено');

@@ -2,9 +2,9 @@ import { apiFetch } from '@/lib/api/client';
 import type { UserProfile } from '@/features/settings/types/user-profile';
 
 export interface UpdateUserProfilePayload {
-  displayName?: string;
+  displayName?: string | null;
   defaultCurrency?: string;
-  timezone?: string;
+  timezone?: string | null;
   defaultRefreshIntervalHours?: number;
 }
 

@@ -10,22 +10,24 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { CREATE_LIMIT } from '@/common/throttling/rate-limits.js';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
-import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
+import { Authenticated } from '@/features/auth/decorators/authenticated.decorator.js';
 import { CreateProductDto } from '@/features/products/dto/create-product.dto.js';
 import { ListProductsQueryDto } from '@/features/products/dto/list-products-query.dto.js';
 import { UpdateProductDto } from '@/features/products/dto/update-product.dto.js';
 import { ProductsService } from '@/features/products/products.service.js';
 
-@UseGuards(SupabaseAuthGuard)
+@Authenticated()
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
+  @Throttle(CREATE_LIMIT)
   create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateProductDto) {
     return this.productsService.create(user.id, dto);
   }

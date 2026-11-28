@@ -109,12 +109,12 @@ export class ProductsService {
       product.name = dto.name;
     }
     if (dto.targetPrice !== undefined) {
-      product.targetPrice = String(dto.targetPrice);
+      product.targetPrice = dto.targetPrice === null ? null : String(dto.targetPrice);
     }
     if (dto.refreshIntervalHours !== undefined) {
       product.refreshIntervalHours = dto.refreshIntervalHours;
     }
-    if (dto.status !== undefined) {
+    if (dto.status != null) {
       product.status = dto.status;
     }
     return this.productsRepository.save(product);
@@ -125,8 +125,8 @@ export class ProductsService {
     await this.productsRepository.remove(product);
   }
 
-  markScrapeSuccess(
-    product: Product,
+  async markScrapeSuccess(
+    { userId, id }: Product,
     data: {
       price: string;
       currency: string;
@@ -135,10 +135,11 @@ export class ProductsService {
       imageUrl?: string;
     },
   ): Promise<Product> {
+    const product = await this.findOne(userId, id);
     product.currentPrice = data.price;
     product.currency = data.currency;
     product.lastCheckedAt = data.checkedAt;
-    product.status = ProductStatus.ACTIVE;
+    product.status = this.statusAfterCheck(product, ProductStatus.ACTIVE);
     product.lastError = null;
     if (data.name && !product.name) {
       product.name = data.name;
@@ -149,10 +150,15 @@ export class ProductsService {
     return this.productsRepository.save(product);
   }
 
-  markScrapeError(product: Product, message: string): Promise<Product> {
-    product.status = ProductStatus.ERROR;
+  async markScrapeError({ userId, id }: Product, message: string): Promise<Product> {
+    const product = await this.findOne(userId, id);
+    product.status = this.statusAfterCheck(product, ProductStatus.ERROR);
     product.lastError = message;
     product.lastCheckedAt = new Date();
     return this.productsRepository.save(product);
+  }
+
+  private statusAfterCheck({ status }: Product, outcome: ProductStatus): ProductStatus {
+    return status === ProductStatus.PAUSED ? ProductStatus.PAUSED : outcome;
   }
 }

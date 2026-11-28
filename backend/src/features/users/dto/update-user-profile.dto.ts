@@ -5,7 +5,7 @@ export class UpdateUserProfileDto {
   @IsOptional()
   @IsNotEmpty()
   @MaxLength(255)
-  displayName?: string;
+  displayName?: string | null;
 
   @IsOptional()
   @IsNotEmpty()
@@ -15,7 +15,7 @@ export class UpdateUserProfileDto {
   @IsOptional()
   @IsNotEmpty()
   @MaxLength(100)
-  timezone?: string;
+  timezone?: string | null;
 
   @IsOptionalRefreshInterval()
   defaultRefreshIntervalHours?: number;

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { EmptyState } from '@/components/empty-state';
+import { ErrorState } from '@/components/error-state';
 import { ListSkeleton } from '@/components/list-skeleton';
 import { Pagination } from '@/components/pagination';
 import {
@@ -31,7 +32,7 @@ import { toastApiError } from '@/lib/toast';
 export function ProductListTable() {
   const query = useSearchParams().get('q')?.trim() ?? '';
   const [page, setPage] = usePage(query);
-  const { data, isLoading, isPlaceholderData } = useProductsPage(page, query);
+  const { data, isPending, isPlaceholderData, refetch } = useProductsPage(page, query);
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
   const refreshProduct = useRefreshProduct();
@@ -64,11 +65,15 @@ export function ProductListTable() {
     };
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <ListSkeleton rows={4} rowClassName="h-12" />;
   }
 
-  if (!data || data.total === 0) {
+  if (!data) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
+
+  if (data.total === 0) {
     return query ? (
       <EmptyState title="Нічого не знайдено" description="Спробуй інший пошуковий запит" />
     ) : (

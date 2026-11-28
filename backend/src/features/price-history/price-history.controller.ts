@@ -1,12 +1,12 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
-import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
+import { Authenticated } from '@/features/auth/decorators/authenticated.decorator.js';
 import { GetPriceHistoryQueryDto } from '@/features/price-history/dto/get-price-history-query.dto.js';
 import { ListSnapshotsQueryDto } from '@/features/price-history/dto/list-snapshots-query.dto.js';
 import { PriceHistoryService } from '@/features/price-history/price-history.service.js';
 
-@UseGuards(SupabaseAuthGuard)
+@Authenticated()
 @Controller('products/:productId/snapshots')
 export class PriceHistoryController {
   constructor(private readonly priceHistoryService: PriceHistoryService) {}

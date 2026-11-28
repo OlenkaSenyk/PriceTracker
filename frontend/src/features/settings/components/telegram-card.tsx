@@ -11,16 +11,20 @@ import {
 import { useUserProfile } from '@/features/settings/hooks/use-user-profile';
 
 export function TelegramCard() {
-  const { data: profile, isLoading } = useUserProfile();
+  const { data: profile, isPending } = useUserProfile();
   const createLink = useCreateTelegramLink();
   const confirmLink = useConfirmTelegramLink();
   const disconnect = useDisconnectTelegram();
 
-  if (isLoading) {
+  if (isPending) {
     return <Skeleton className="h-40 w-full" />;
   }
 
-  const connected = !!profile?.telegramChatId;
+  if (!profile) {
+    return null;
+  }
+
+  const connected = !!profile.telegramChatId;
 
   function handleDisconnect() {
     createLink.reset();

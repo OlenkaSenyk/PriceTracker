@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PriceHistoryChart } from '@/features/price-history/components/price-history-chart';
@@ -17,6 +18,7 @@ import {
   useRefreshProduct,
 } from '@/features/products/hooks/use-products';
 import { confirmProductDeletion } from '@/features/products/lib/confirm-product-deletion';
+import { ApiError } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 
 const RANGE_OPTIONS: { value: PriceHistoryRange; label: string }[] = [
@@ -29,8 +31,18 @@ const RANGE_OPTIONS: { value: PriceHistoryRange; label: string }[] = [
 export function ProductDetails({ productId }: { productId: string }) {
   const router = useRouter();
   const [range, setRange] = useState<PriceHistoryRange>('7d');
-  const { data: product, isLoading: isProductLoading } = useProduct(productId);
-  const { data: points, isLoading: isHistoryLoading } = usePriceChart(productId, range);
+  const {
+    data: product,
+    error: productError,
+    isPending: isProductLoading,
+    refetch: refetchProduct,
+  } = useProduct(productId);
+  const {
+    data: points,
+    isError: isHistoryError,
+    isLoading: isHistoryLoading,
+    refetch: refetchHistory,
+  } = usePriceChart(productId, range);
   const refreshProduct = useRefreshProduct();
   const deleteProduct = useDeleteProduct();
   const hasHistory = !!points && points.length > 0;
@@ -51,7 +63,11 @@ export function ProductDetails({ productId }: { productId: string }) {
   }
 
   if (!product) {
-    return <p className="text-sm text-muted-foreground">Товар не знайдено</p>;
+    return productError instanceof ApiError && productError.status === 404 ? (
+      <p className="text-sm text-muted-foreground">Товар не знайдено</p>
+    ) : (
+      <ErrorState onRetry={() => refetchProduct()} />
+    );
   }
 
   return (
@@ -87,11 +103,15 @@ export function ProductDetails({ productId }: { productId: string }) {
               hasHistory || isHistoryLoading ? 'lg:col-span-2' : 'lg:col-span-3',
             )}
           >
-            <PriceHistoryChart
-              points={points}
-              currency={product.currency}
-              isLoading={isHistoryLoading}
-            />
+            {isHistoryError && !points ? (
+              <ErrorState onRetry={() => refetchHistory()} />
+            ) : (
+              <PriceHistoryChart
+                points={points}
+                currency={product.currency}
+                isLoading={isHistoryLoading}
+              />
+            )}
           </div>
           {(isHistoryLoading || hasHistory) && (
             <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border lg:max-h-72">

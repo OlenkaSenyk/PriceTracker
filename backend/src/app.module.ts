@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { RATE_LIMIT_OPTIONS } from './common/throttling/rate-limits.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AlertsModule } from './features/alerts/alerts.module.js';
 import { AuthModule } from './features/auth/auth.module.js';
@@ -13,6 +15,7 @@ import { UsersModule } from './features/users/users.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot(RATE_LIMIT_OPTIONS),
     DatabaseModule,
     AuthModule,
     ProductsModule,

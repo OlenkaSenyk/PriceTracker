@@ -3,6 +3,7 @@
 import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from '@/components/empty-state';
+import { ErrorState } from '@/components/error-state';
 import { ListSkeleton } from '@/components/list-skeleton';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +36,7 @@ function describeRule(rule: AlertRule): string {
 
 export function AlertRuleList() {
   const [page, setPage] = usePage();
-  const { data, isLoading, isPlaceholderData } = useAlertRulesPage(page);
+  const { data, isPending, isPlaceholderData, refetch } = useAlertRulesPage(page);
   const updateRule = useUpdateAlertRule();
   const deleteRule = useDeleteAlertRule();
 
@@ -45,11 +46,15 @@ export function AlertRuleList() {
     }
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <ListSkeleton rows={3} rowClassName="h-16" />;
   }
 
-  if (!data || data.total === 0) {
+  if (!data) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
+
+  if (data.total === 0) {
     return (
       <EmptyState
         title="Правил ще немає"

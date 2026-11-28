@@ -28,3 +28,7 @@ export const optionalRefreshInterval = z
 export function toOptionalNumber(value: string | undefined) {
   return value ? Number(value) : undefined;
 }
+
+export function toNullableNumber(value: string | undefined) {
+  return value ? Number(value) : null;
+}

@@ -12,9 +12,9 @@ export interface CreateProductPayload {
 }
 
 export interface UpdateProductPayload {
-  name?: string;
-  targetPrice?: number;
-  refreshIntervalHours?: number;
+  name?: string | null;
+  targetPrice?: number | null;
+  refreshIntervalHours?: number | null;
   status?: ProductStatus;
 }
 

@@ -46,7 +46,7 @@ const CHANNEL_LABELS: Record<CreateAlertRuleFormValues['channel'], string> = {
 
 export function AddAlertRuleDialog() {
   const [open, setOpen] = useState(false);
-  const { data: products } = useProductOptions();
+  const { data: products, isError: isProductsError } = useProductOptions();
   const createAlertRule = useCreateAlertRule();
   const {
     register,
@@ -105,7 +105,15 @@ export function AddAlertRuleDialog() {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          <FormField id="productId" label="Товар" error={errors.productId?.message}>
+          <FormField
+            id="productId"
+            label="Товар"
+            error={
+              isProductsError
+                ? 'Не вдалося завантажити товари. Відкрий вікно ще раз'
+                : errors.productId?.message
+            }
+          >
             <Controller
               control={control}
               name="productId"

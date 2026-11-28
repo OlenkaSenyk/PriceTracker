@@ -79,7 +79,7 @@ export function useRefreshProduct() {
     onSuccess: (product) => {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY });
       queryClient.invalidateQueries({ queryKey: ['price-history', product.id] });
-      if (product.status === 'error') {
+      if (product.lastError) {
         toast.error(`Не вдалося отримати ціну: ${product.lastError ?? 'невідома помилка'}`);
       } else {
         toast.success('Ціну оновлено');

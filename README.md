@@ -73,8 +73,9 @@ cp frontend/.env.example frontend/.env
 npm run migration:run --prefix backend
 ```
 
-Then make sure **Row Level Security** is enabled on every table in the `public` schema. The API
-connects to Postgres directly and needs no policies; RLS closes the public Supabase Data API.
+The migrations enable **Row Level Security** on every table. The API connects to Postgres directly
+and needs no policies; RLS closes the public Supabase Data API. A migration that adds a table must
+enable it too.
 
 ### 4. Run
 
@@ -140,6 +141,9 @@ Run from the repository root.
 All routes except `/health` need a Supabase access token: `Authorization: Bearer <token>`.
 Paged routes return `{ items, total, page, pageSize }`, with at most 100 items per page. The chart
 route returns up to 200 points and keeps the price extremes.
+
+Requests are limited per user and route: 120 a minute, 20 for creating products and alert rules,
+and 10 for refreshing a price or linking Telegram.
 
 | Route | Methods |
 | --- | --- |

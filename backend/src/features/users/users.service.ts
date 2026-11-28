@@ -15,7 +15,7 @@ export class UsersService {
     const existing = await this.userProfilesRepository.findOne({
       where: { id: userId },
     });
-    const missingName = !!fullName && !existing?.displayName;
+    const missingName = !!fullName && (existing?.displayName ?? null) === null;
     if (existing && !missingName) {
       return existing;
     }
@@ -45,15 +45,15 @@ export class UsersService {
   async updateProfile(userId: string, dto: UpdateUserProfileDto): Promise<UserProfile> {
     const profile = await this.getOrCreateProfile(userId);
     if (dto.displayName !== undefined) {
-      profile.displayName = dto.displayName;
+      profile.displayName = dto.displayName ?? '';
     }
-    if (dto.defaultCurrency !== undefined) {
+    if (dto.defaultCurrency != null) {
       profile.defaultCurrency = dto.defaultCurrency;
     }
     if (dto.timezone !== undefined) {
       profile.timezone = dto.timezone;
     }
-    if (dto.defaultRefreshIntervalHours !== undefined) {
+    if (dto.defaultRefreshIntervalHours != null) {
       profile.defaultRefreshIntervalHours = dto.defaultRefreshIntervalHours;
     }
     return this.userProfilesRepository.save(profile);

@@ -72,7 +72,7 @@ export function ProductInfoCard({
               <p className="text-lg font-semibold">{formatDateTime(product.lastCheckedAt)}</p>
             </div>
           </div>
-          {product.status === 'error' && product.lastError && (
+          {product.status !== 'active' && product.lastError && (
             <p className="text-sm wrap-anywhere text-destructive">{product.lastError}</p>
           )}
           <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap">

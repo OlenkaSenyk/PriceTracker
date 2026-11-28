@@ -3,6 +3,7 @@
 import { AlertTriangle, Package, PlayCircle, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from '@/components/empty-state';
+import { ErrorState } from '@/components/error-state';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,16 +11,7 @@ import { StatCard } from '@/features/dashboard/components/stat-card';
 import { ProductStatusBadge } from '@/features/products/components/product-status-badge';
 import { useProductsOverview } from '@/features/products/hooks/use-products';
 import type { Product } from '@/features/products/types/product';
-import type { ProductsOverview } from '@/features/products/types/products-overview';
 import { formatDateTime, formatPrice } from '@/lib/format';
-
-const EMPTY_OVERVIEW: ProductsOverview = {
-  total: 0,
-  active: 0,
-  deals: { total: 0, items: [] },
-  errors: { total: 0, items: [] },
-  recent: [],
-};
 
 function ProductRow({ product, children }: { product: Product; children: React.ReactNode }) {
   return (
@@ -33,9 +25,9 @@ function ProductRow({ product, children }: { product: Product; children: React.R
 }
 
 export function DashboardOverview() {
-  const { data, isLoading } = useProductsOverview();
+  const { data, isPending, refetch } = useProductsOverview();
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -48,7 +40,11 @@ export function DashboardOverview() {
     );
   }
 
-  const { total, active, deals, errors, recent } = data ?? EMPTY_OVERVIEW;
+  if (!data) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
+
+  const { total, active, deals, errors, recent } = data;
 
   return (
     <div className="flex flex-col gap-6">
