@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { paginate } from '@/common/pagination/paginate.js';
+import type { Paginated } from '@/common/pagination/paginated.type.js';
+import type { PaginationQueryDto } from '@/common/pagination/pagination-query.dto.js';
 import { AlertNotifierService } from '@/features/alerts/alert-notifier.service.js';
 import { AlertRule } from '@/features/alerts/entities/alert-rule.entity.js';
 import { CreateAlertRuleDto } from '@/features/alerts/dto/create-alert-rule.dto.js';
@@ -39,12 +42,16 @@ export class AlertsService {
     });
   }
 
-  findAllForUser(userId: string): Promise<AlertRule[]> {
-    return this.alertRulesRepository.find({
-      where: { product: { userId } },
-      relations: { product: true },
-      order: { createdAt: 'DESC' },
-    });
+  findPageForUser(userId: string, query: PaginationQueryDto): Promise<Paginated<AlertRule>> {
+    return paginate(query, (skip, take) =>
+      this.alertRulesRepository.findAndCount({
+        where: { product: { userId } },
+        relations: { product: true },
+        order: { createdAt: 'DESC', id: 'DESC' },
+        skip,
+        take,
+      }),
+    );
   }
 
   async findOne(userId: string, id: string): Promise<AlertRule> {

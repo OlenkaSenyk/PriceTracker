@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { EmptyState } from '@/components/empty-state';
 import { ListSkeleton } from '@/components/list-skeleton';
+import { Pagination } from '@/components/pagination';
 import {
   Table,
   TableBody,
@@ -17,32 +18,24 @@ import { ProductCard } from '@/features/products/components/product-card';
 import { ProductStatusBadge } from '@/features/products/components/product-status-badge';
 import {
   useDeleteProduct,
-  useProducts,
+  useProductsPage,
   useRefreshProduct,
   useUpdateProduct,
 } from '@/features/products/hooks/use-products';
 import { confirmProductDeletion } from '@/features/products/lib/confirm-product-deletion';
 import type { Product } from '@/features/products/types/product';
+import { usePage } from '@/hooks/use-page';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { toastApiError } from '@/lib/toast';
 
-function matchesQuery(product: Product, query: string) {
-  return [product.name, product.url, product.sourceDomain].some((field) =>
-    field?.toLowerCase().includes(query),
-  );
-}
-
 export function ProductListTable() {
-  const { data: products, isLoading } = useProducts();
-  const searchParams = useSearchParams();
+  const query = useSearchParams().get('q')?.trim() ?? '';
+  const [page, setPage] = usePage(query);
+  const { data, isLoading, isPlaceholderData } = useProductsPage(page, query);
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();
   const refreshProduct = useRefreshProduct();
 
-  const query = searchParams.get('q')?.trim().toLowerCase() ?? '';
-  const filteredProducts = (products ?? []).filter(
-    (product) => !query || matchesQuery(product, query),
-  );
   const refreshingId = refreshProduct.isPending ? refreshProduct.variables : null;
   const deletingId = deleteProduct.isPending ? deleteProduct.variables : null;
 
@@ -75,8 +68,10 @@ export function ProductListTable() {
     return <ListSkeleton rows={4} rowClassName="h-12" />;
   }
 
-  if (!products || products.length === 0) {
-    return (
+  if (!data || data.total === 0) {
+    return query ? (
+      <EmptyState title="Нічого не знайдено" description="Спробуй інший пошуковий запит" />
+    ) : (
       <EmptyState
         title="Товарів ще немає"
         description="Додай перше посилання на товар, щоб почати відстежувати ціну"
@@ -84,14 +79,10 @@ export function ProductListTable() {
     );
   }
 
-  if (filteredProducts.length === 0) {
-    return <EmptyState title="Нічого не знайдено" description="Спробуй інший пошуковий запит" />;
-  }
-
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <ul className="flex flex-col gap-3 lg:hidden">
-        {filteredProducts.map((product) => (
+        {data.items.map((product) => (
           <ProductCard key={product.id} {...actionProps(product)} />
         ))}
       </ul>
@@ -108,7 +99,7 @@ export function ProductListTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProducts.map((product) => (
+            {data.items.map((product) => (
               <TableRow key={product.id}>
                 <TableCell className="max-w-60 truncate font-medium">
                   <Link href={`/products/${product.id}`} className="hover:underline">
@@ -131,6 +122,7 @@ export function ProductListTable() {
           </TableBody>
         </Table>
       </div>
-    </>
+      <Pagination data={data} isPending={isPlaceholderData} onPageChange={setPage} />
+    </div>
   );
 }

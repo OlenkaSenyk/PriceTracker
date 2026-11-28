@@ -1,5 +1,7 @@
 import { apiFetch } from '@/lib/api/client';
+import { toQuery } from '@/lib/api/to-query';
 import type { AlertChannel, AlertRule, AlertRuleType } from '@/features/alerts/types/alert-rule';
+import type { Paginated } from '@/lib/types/paginated';
 
 export interface CreateAlertRulePayload {
   ruleType: AlertRuleType;
@@ -13,8 +15,11 @@ export interface UpdateAlertRulePayload {
   enabled?: boolean;
 }
 
-export function listAlertRules(): Promise<AlertRule[]> {
-  return apiFetch<AlertRule[]>('/alert-rules');
+export function listAlertRules(params: {
+  page: number;
+  pageSize: number;
+}): Promise<Paginated<AlertRule>> {
+  return apiFetch<Paginated<AlertRule>>(`/alert-rules${toQuery(params)}`);
 }
 
 export function createAlertRule(

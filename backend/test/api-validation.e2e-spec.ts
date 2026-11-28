@@ -16,6 +16,7 @@ import { ScrapingService } from '@/features/scraping/scraping.service.js';
 describe('API input validation (e2e)', () => {
   const id = '0b6f3c1e-8a4d-4c55-9a3e-1f2d6b7c8a90';
   const create = vi.fn(() => ({ id }));
+  const findPage = vi.fn((..._args: unknown[]) => ({ items: [], total: 0 }));
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -29,10 +30,19 @@ describe('API input validation (e2e)', () => {
         ProductAlertRulesController,
       ],
       providers: [
-        { provide: ProductsService, useValue: { create, findOne: () => ({ id }) } },
-        { provide: PriceHistoryService, useValue: {} },
+        {
+          provide: ProductsService,
+          useValue: {
+            create,
+            findOne: () => ({ id }),
+            findPage,
+            getOverview: () => ({ total: 0 }),
+            findOptions: () => [],
+          },
+        },
+        { provide: PriceHistoryService, useValue: { findPage, findChart: () => [] } },
         { provide: ScrapingService, useValue: {} },
-        { provide: AlertsService, useValue: {} },
+        { provide: AlertsService, useValue: { findPageForUser: findPage } },
       ],
     })
       .overrideGuard(SupabaseAuthGuard)
@@ -66,6 +76,37 @@ describe('API input validation (e2e)', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.message).toContain('uuid');
+  });
+
+  const pagedRoutes = ['/products', '/alert-rules', `/products/${id}/snapshots`];
+
+  it.each(pagedRoutes)('reads the page of %s as numbers with defaults', async (path) => {
+    await request(app.getHttpServer()).get(path).expect(200);
+    expect(findPage.mock.lastCall?.at(-1)).toMatchObject({ page: 1, pageSize: 10 });
+
+    await request(app.getHttpServer()).get(`${path}?page=3&pageSize=5`).expect(200);
+    expect(findPage.mock.lastCall?.at(-1)).toMatchObject({ page: 3, pageSize: 5 });
+  });
+
+  it.each(['page=0', 'page=abc', 'page=1.5', 'pageSize=0', 'pageSize=101'])(
+    'rejects %s',
+    async (query) => {
+      for (const path of pagedRoutes) {
+        await request(app.getHttpServer()).get(`${path}?${query}`).expect(400);
+      }
+    },
+  );
+
+  it.each(['/products/overview', '/products/options', `/products/${id}/snapshots/chart?range=7d`])(
+    'serves %s',
+    async (path) => {
+      await request(app.getHttpServer()).get(path).expect(200);
+    },
+  );
+
+  it('rejects an unknown history range', async () => {
+    await request(app.getHttpServer()).get(`/products/${id}/snapshots?range=1y`).expect(400);
+    await request(app.getHttpServer()).get(`/products/${id}/snapshots/chart?range=1y`).expect(400);
   });
 
   it('answers the health check', async () => {

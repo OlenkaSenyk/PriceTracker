@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PriceHistoryChart } from '@/features/price-history/components/price-history-chart';
 import { PriceHistoryTable } from '@/features/price-history/components/price-history-table';
-import { usePriceHistory } from '@/features/price-history/hooks/use-price-history';
+import { usePriceChart } from '@/features/price-history/hooks/use-price-history';
 import type { PriceHistoryRange } from '@/features/price-history/types/price-snapshot';
 import { ProductInfoCard } from '@/features/products/components/product-info-card';
 import {
@@ -30,10 +30,10 @@ export function ProductDetails({ productId }: { productId: string }) {
   const router = useRouter();
   const [range, setRange] = useState<PriceHistoryRange>('7d');
   const { data: product, isLoading: isProductLoading } = useProduct(productId);
-  const { data: snapshots, isLoading: isHistoryLoading } = usePriceHistory(productId, range);
+  const { data: points, isLoading: isHistoryLoading } = usePriceChart(productId, range);
   const refreshProduct = useRefreshProduct();
   const deleteProduct = useDeleteProduct();
-  const hasHistory = !!snapshots && snapshots.length > 0;
+  const hasHistory = !!points && points.length > 0;
 
   function handleDelete() {
     if (product && confirmProductDeletion(product)) {
@@ -88,14 +88,14 @@ export function ProductDetails({ productId }: { productId: string }) {
             )}
           >
             <PriceHistoryChart
-              snapshots={snapshots}
+              points={points}
               currency={product.currency}
               isLoading={isHistoryLoading}
             />
           </div>
           {(isHistoryLoading || hasHistory) && (
-            <div className="max-h-72 overflow-y-auto rounded-xl border">
-              <PriceHistoryTable snapshots={snapshots} isLoading={isHistoryLoading} />
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border lg:max-h-72">
+              <PriceHistoryTable productId={productId} range={range} />
             </div>
           )}
         </div>

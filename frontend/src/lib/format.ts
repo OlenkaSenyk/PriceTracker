@@ -21,6 +21,12 @@ export function formatDateTime(value: string | null): string {
   );
 }
 
+export function formatCompactDateTime(value: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'short', timeStyle: 'short' }).format(
+    new Date(value),
+  );
+}
+
 export function formatShortDate(value: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(
     new Date(value),

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   createAlertRule,
@@ -11,9 +11,14 @@ import {
 import { toastApiError } from '@/lib/toast';
 
 const ALERT_RULES_KEY = ['alert-rules'];
+const PAGE_SIZE = 10;
 
-export function useAlertRules() {
-  return useQuery({ queryKey: ALERT_RULES_KEY, queryFn: listAlertRules });
+export function useAlertRulesPage(page: number) {
+  return useQuery({
+    queryKey: [...ALERT_RULES_KEY, page],
+    queryFn: () => listAlertRules({ page, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useCreateAlertRule() {

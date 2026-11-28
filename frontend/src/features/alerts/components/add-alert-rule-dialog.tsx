@@ -29,7 +29,7 @@ import {
   createAlertRuleFormSchema,
   type CreateAlertRuleFormValues,
 } from '@/features/alerts/schemas/alert-rule-schema';
-import { useProducts } from '@/features/products/hooks/use-products';
+import { useProductOptions } from '@/features/products/hooks/use-products';
 import { toastApiError } from '@/lib/toast';
 import { toOptionalNumber } from '@/lib/validation';
 
@@ -46,7 +46,7 @@ const CHANNEL_LABELS: Record<CreateAlertRuleFormValues['channel'], string> = {
 
 export function AddAlertRuleDialog() {
   const [open, setOpen] = useState(false);
-  const { data: products } = useProducts();
+  const { data: products } = useProductOptions();
   const createAlertRule = useCreateAlertRule();
   const {
     register,

@@ -1,10 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
+import { paginate } from '@/common/pagination/paginate.js';
+import type { Paginated } from '@/common/pagination/paginated.type.js';
 import { CreateProductDto } from '@/features/products/dto/create-product.dto.js';
+import type { ListProductsQueryDto } from '@/features/products/dto/list-products-query.dto.js';
 import { UpdateProductDto } from '@/features/products/dto/update-product.dto.js';
 import { Product } from '@/features/products/entities/product.entity.js';
 import { ProductStatus } from '@/features/products/enums/product-status.enum.js';
+import { toSearchConditions } from '@/features/products/lib/to-search-conditions.js';
+import type {
+  ProductOption,
+  ProductsOverview,
+} from '@/features/products/types/products-overview.type.js';
+
+const OVERVIEW_LIMIT = 5;
 
 @Injectable()
 export class ProductsService {
@@ -25,11 +35,55 @@ export class ProductsService {
     return this.productsRepository.save(product);
   }
 
-  findAll(userId: string): Promise<Product[]> {
+  findPage(userId: string, query: ListProductsQueryDto): Promise<Paginated<Product>> {
+    return paginate(query, (skip, take) =>
+      this.productsRepository.findAndCount({
+        where: toSearchConditions(userId, query.search),
+        order: { createdAt: 'DESC', id: 'DESC' },
+        skip,
+        take,
+      }),
+    );
+  }
+
+  findOptions(userId: string): Promise<ProductOption[]> {
     return this.productsRepository.find({
+      select: { id: true, name: true, url: true },
       where: { userId },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async getOverview(userId: string): Promise<ProductsOverview> {
+    const [total, active, deals, errors, recent] = await Promise.all([
+      this.productsRepository.countBy({ userId }),
+      this.productsRepository.countBy({ userId, status: ProductStatus.ACTIVE }),
+      this.productsRepository
+        .createQueryBuilder('product')
+        .where('product.userId = :userId', { userId })
+        .andWhere('product.currentPrice <= product.targetPrice')
+        .orderBy('product.createdAt', 'DESC')
+        .take(OVERVIEW_LIMIT)
+        .getManyAndCount(),
+      this.productsRepository.findAndCount({
+        where: { userId, status: ProductStatus.ERROR },
+        order: { createdAt: 'DESC' },
+        take: OVERVIEW_LIMIT,
+      }),
+      this.productsRepository.find({
+        where: { userId },
+        order: { createdAt: 'DESC' },
+        take: OVERVIEW_LIMIT,
+      }),
+    ]);
+
+    return {
+      total,
+      active,
+      deals: { items: deals[0], total: deals[1] },
+      errors: { items: errors[0], total: errors[1] },
+      recent,
+    };
   }
 
   findNotPaused(): Promise<Product[]> {

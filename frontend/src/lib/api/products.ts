@@ -1,5 +1,8 @@
 import { apiFetch } from '@/lib/api/client';
+import { toQuery } from '@/lib/api/to-query';
 import type { Product, ProductStatus } from '@/features/products/types/product';
+import type { ProductOption, ProductsOverview } from '@/features/products/types/products-overview';
+import type { Paginated } from '@/lib/types/paginated';
 
 export interface CreateProductPayload {
   url: string;
@@ -15,8 +18,20 @@ export interface UpdateProductPayload {
   status?: ProductStatus;
 }
 
-export function listProducts(): Promise<Product[]> {
-  return apiFetch<Product[]>('/products');
+export function listProducts(params: {
+  page: number;
+  pageSize: number;
+  search?: string;
+}): Promise<Paginated<Product>> {
+  return apiFetch<Paginated<Product>>(`/products${toQuery(params)}`);
+}
+
+export function getProductsOverview(): Promise<ProductsOverview> {
+  return apiFetch<ProductsOverview>('/products/overview');
+}
+
+export function listProductOptions(): Promise<ProductOption[]> {
+  return apiFetch<ProductOption[]>('/products/options');
 }
 
 export function getProduct(id: string): Promise<Product> {

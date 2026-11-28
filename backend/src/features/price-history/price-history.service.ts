@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThanOrEqual, Repository } from 'typeorm';
+import { paginate } from '@/common/pagination/paginate.js';
+import type { Paginated } from '@/common/pagination/paginated.type.js';
+import type { ListSnapshotsQueryDto } from '@/features/price-history/dto/list-snapshots-query.dto.js';
+import { downsample } from '@/features/price-history/lib/downsample.js';
+import type { ChartPoint } from '@/features/price-history/types/chart-point.type.js';
 import { ProductsService } from '@/features/products/products.service.js';
 import type { Product } from '@/features/products/entities/product.entity.js';
 import { PriceSnapshot } from '@/features/price-history/entities/price-snapshot.entity.js';
@@ -20,18 +25,36 @@ export class PriceHistoryService {
     private readonly productsService: ProductsService,
   ) {}
 
-  async findForProduct(
+  async findPage(
+    userId: string,
+    productId: string,
+    query: ListSnapshotsQueryDto,
+  ): Promise<Paginated<PriceSnapshot>> {
+    await this.productsService.findOne(userId, productId);
+
+    return paginate(query, (skip, take) =>
+      this.snapshotsRepository.findAndCount({
+        where: this.inRange(productId, query.range),
+        order: { checkedAt: 'DESC', id: 'DESC' },
+        skip,
+        take,
+      }),
+    );
+  }
+
+  async findChart(
     userId: string,
     productId: string,
     range?: PriceHistoryRange,
-  ): Promise<PriceSnapshot[]> {
+  ): Promise<ChartPoint[]> {
     await this.productsService.findOne(userId, productId);
 
-    const since = this.resolveSince(range);
-    return this.snapshotsRepository.find({
-      where: since ? { productId, checkedAt: MoreThanOrEqual(since) } : { productId },
-      order: { checkedAt: 'ASC' },
+    const points = await this.snapshotsRepository.find({
+      select: { id: true, price: true, checkedAt: true },
+      where: this.inRange(productId, range),
+      order: { checkedAt: 'ASC', id: 'ASC' },
     });
+    return downsample(points);
   }
 
   async record(
@@ -54,11 +77,11 @@ export class PriceHistoryService {
     return snapshot;
   }
 
-  private resolveSince(range?: PriceHistoryRange): Date | null {
+  private inRange(productId: string, range?: PriceHistoryRange) {
     if (!range || range === 'all') {
-      return null;
+      return { productId };
     }
-    const hours = RANGE_HOURS[range];
-    return new Date(Date.now() - hours * 60 * 60 * 1000);
+    const since = new Date(Date.now() - RANGE_HOURS[range] * 60 * 60 * 1000);
+    return { productId, checkedAt: MoreThanOrEqual(since) };
   }
 }

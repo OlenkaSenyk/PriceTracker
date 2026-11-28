@@ -8,8 +8,10 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
+import { PaginationQueryDto } from '@/common/pagination/pagination-query.dto.js';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
@@ -22,8 +24,8 @@ export class AlertRulesController {
   constructor(private readonly alertsService: AlertsService) {}
 
   @Get()
-  findAll(@CurrentUser() user: CurrentUserPayload) {
-    return this.alertsService.findAllForUser(user.id);
+  findPage(@CurrentUser() user: CurrentUserPayload, @Query() query: PaginationQueryDto) {
+    return this.alertsService.findPageForUser(user.id, query);
   }
 
   @Patch(':id')

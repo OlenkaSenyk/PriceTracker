@@ -138,16 +138,22 @@ Run from the repository root.
 ## API
 
 All routes except `/health` need a Supabase access token: `Authorization: Bearer <token>`.
+Paged routes return `{ items, total, page, pageSize }`, with at most 100 items per page. The chart
+route returns up to 200 points and keeps the price extremes.
 
 | Route | Methods |
 | --- | --- |
 | `/health` | GET |
-| `/products` | GET, POST |
+| `/products?page=&pageSize=&search=` | GET |
+| `/products` | POST |
+| `/products/overview` | GET |
+| `/products/options` | GET |
 | `/products/:id` | GET, PATCH, DELETE |
 | `/products/:productId/refresh` | POST |
-| `/products/:productId/snapshots?range=24h\|7d\|30d\|all` | GET |
+| `/products/:productId/snapshots?range=24h\|7d\|30d\|all&page=&pageSize=` | GET |
+| `/products/:productId/snapshots/chart?range=` | GET |
 | `/products/:productId/alert-rules` | GET, POST |
-| `/alert-rules` | GET |
+| `/alert-rules?page=&pageSize=` | GET |
 | `/alert-rules/:id` | PATCH, DELETE |
 | `/users/me` | GET, PATCH |
 | `/telegram/link` | POST, DELETE |

@@ -9,12 +9,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '@/features/auth/decorators/current-user.decorator.js';
 import type { CurrentUserPayload } from '@/features/auth/decorators/current-user.decorator.js';
 import { SupabaseAuthGuard } from '@/features/auth/guards/supabase-auth.guard.js';
 import { CreateProductDto } from '@/features/products/dto/create-product.dto.js';
+import { ListProductsQueryDto } from '@/features/products/dto/list-products-query.dto.js';
 import { UpdateProductDto } from '@/features/products/dto/update-product.dto.js';
 import { ProductsService } from '@/features/products/products.service.js';
 
@@ -29,8 +31,18 @@ export class ProductsController {
   }
 
   @Get()
-  findAll(@CurrentUser() user: CurrentUserPayload) {
-    return this.productsService.findAll(user.id);
+  findPage(@CurrentUser() user: CurrentUserPayload, @Query() query: ListProductsQueryDto) {
+    return this.productsService.findPage(user.id, query);
+  }
+
+  @Get('overview')
+  overview(@CurrentUser() user: CurrentUserPayload) {
+    return this.productsService.getOverview(user.id);
+  }
+
+  @Get('options')
+  options(@CurrentUser() user: CurrentUserPayload) {
+    return this.productsService.findOptions(user.id);
   }
 
   @Get(':id')

@@ -8,17 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/features/dashboard/components/stat-card';
 import { ProductStatusBadge } from '@/features/products/components/product-status-badge';
-import { useProducts } from '@/features/products/hooks/use-products';
+import { useProductsOverview } from '@/features/products/hooks/use-products';
 import type { Product } from '@/features/products/types/product';
+import type { ProductsOverview } from '@/features/products/types/products-overview';
 import { formatDateTime, formatPrice } from '@/lib/format';
 
-function isDeal(product: Product): boolean {
-  return (
-    product.targetPrice != null &&
-    product.currentPrice != null &&
-    Number(product.currentPrice) <= Number(product.targetPrice)
-  );
-}
+const EMPTY_OVERVIEW: ProductsOverview = {
+  total: 0,
+  active: 0,
+  deals: { total: 0, items: [] },
+  errors: { total: 0, items: [] },
+  recent: [],
+};
 
 function ProductRow({ product, children }: { product: Product; children: React.ReactNode }) {
   return (
@@ -32,7 +33,7 @@ function ProductRow({ product, children }: { product: Product; children: React.R
 }
 
 export function DashboardOverview() {
-  const { data: products, isLoading } = useProducts();
+  const { data, isLoading } = useProductsOverview();
 
   if (isLoading) {
     return (
@@ -47,29 +48,23 @@ export function DashboardOverview() {
     );
   }
 
-  const list = products ?? [];
-  const activeCount = list.filter((p) => p.status === 'active').length;
-  const errorProducts = list.filter((p) => p.status === 'error');
-  const deals = list.filter(isDeal);
-  const recent = [...list]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 5);
+  const { total, active, deals, errors, recent } = data ?? EMPTY_OVERVIEW;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Всього товарів" value={list.length} icon={Package} />
-        <StatCard label="Активні" value={activeCount} icon={PlayCircle} tone="success" />
-        <StatCard label="Знижки зараз" value={deals.length} icon={Tag} tone="warning" />
+        <StatCard label="Всього товарів" value={total} icon={Package} />
+        <StatCard label="Активні" value={active} icon={PlayCircle} tone="success" />
+        <StatCard label="Знижки зараз" value={deals.total} icon={Tag} tone="warning" />
         <StatCard
           label="Потребують уваги"
-          value={errorProducts.length}
+          value={errors.total}
           icon={AlertTriangle}
           tone="danger"
         />
       </div>
 
-      {list.length === 0 ? (
+      {total === 0 ? (
         <EmptyState
           title="Ще немає товарів"
           description='Додай перший товар на сторінці "Товари", щоб побачити статистику тут'
@@ -102,12 +97,12 @@ export function DashboardOverview() {
               <CardTitle className="text-base">Знижки зараз</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {deals.length === 0 ? (
+              {deals.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Поки немає товарів із ціною нижче бажаної
                 </p>
               ) : (
-                deals.slice(0, 5).map((product) => (
+                deals.items.map((product) => (
                   <ProductRow key={product.id} product={product}>
                     <p className="min-w-0 truncate text-sm font-medium">
                       {product.name ?? product.url}
@@ -124,13 +119,13 @@ export function DashboardOverview() {
             </CardContent>
           </Card>
 
-          {errorProducts.length > 0 && (
+          {errors.items.length > 0 && (
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base">Потребують уваги</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
-                {errorProducts.slice(0, 5).map((product) => (
+                {errors.items.map((product) => (
                   <ProductRow key={product.id} product={product}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{product.name ?? product.url}</p>

@@ -4,15 +4,17 @@ import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from '@/components/empty-state';
 import { ListSkeleton } from '@/components/list-skeleton';
+import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import {
-  useAlertRules,
+  useAlertRulesPage,
   useDeleteAlertRule,
   useUpdateAlertRule,
 } from '@/features/alerts/hooks/use-alert-rules';
 import type { AlertRule } from '@/features/alerts/types/alert-rule';
+import { usePage } from '@/hooks/use-page';
 import { formatDateTime, formatPrice } from '@/lib/format';
 
 const CHANNEL_LABELS: Record<AlertRule['channel'], string> = {
@@ -32,7 +34,8 @@ function describeRule(rule: AlertRule): string {
 }
 
 export function AlertRuleList() {
-  const { data: rules, isLoading } = useAlertRules();
+  const [page, setPage] = usePage();
+  const { data, isLoading, isPlaceholderData } = useAlertRulesPage(page);
   const updateRule = useUpdateAlertRule();
   const deleteRule = useDeleteAlertRule();
 
@@ -46,7 +49,7 @@ export function AlertRuleList() {
     return <ListSkeleton rows={3} rowClassName="h-16" />;
   }
 
-  if (!rules || rules.length === 0) {
+  if (!data || data.total === 0) {
     return (
       <EmptyState
         title="Правил ще немає"
@@ -57,7 +60,7 @@ export function AlertRuleList() {
 
   return (
     <div className="flex flex-col gap-3">
-      {rules.map((rule) => (
+      {data.items.map((rule) => (
         <div
           key={rule.id}
           className="flex flex-col gap-3 rounded-xl border p-4 md:flex-row md:items-center md:gap-4"
@@ -95,6 +98,7 @@ export function AlertRuleList() {
           </div>
         </div>
       ))}
+      <Pagination data={data} isPending={isPlaceholderData} onPageChange={setPage} />
     </div>
   );
 }

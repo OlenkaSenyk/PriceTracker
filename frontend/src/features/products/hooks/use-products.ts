@@ -1,9 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   createProduct,
   deleteProduct,
   getProduct,
+  getProductsOverview,
+  listProductOptions,
   listProducts,
   refreshProduct,
   updateProduct,
@@ -12,9 +14,22 @@ import {
 import { toastApiError } from '@/lib/toast';
 
 const PRODUCTS_KEY = ['products'];
+const PAGE_SIZE = 10;
 
-export function useProducts() {
-  return useQuery({ queryKey: PRODUCTS_KEY, queryFn: listProducts });
+export function useProductsPage(page: number, search: string) {
+  return useQuery({
+    queryKey: [...PRODUCTS_KEY, 'page', page, search],
+    queryFn: () => listProducts({ page, pageSize: PAGE_SIZE, search }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useProductsOverview() {
+  return useQuery({ queryKey: [...PRODUCTS_KEY, 'overview'], queryFn: getProductsOverview });
+}
+
+export function useProductOptions() {
+  return useQuery({ queryKey: [...PRODUCTS_KEY, 'options'], queryFn: listProductOptions });
 }
 
 export function useProduct(id: string) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { ListSkeleton } from '@/components/list-skeleton';
+import { Pagination } from '@/components/pagination';
 import {
   Table,
   TableBody,
@@ -9,46 +10,57 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { PriceSnapshot } from '@/features/price-history/types/price-snapshot';
-import { formatDateTime, formatPrice } from '@/lib/format';
+import { usePriceHistoryPage } from '@/features/price-history/hooks/use-price-history';
+import type { PriceHistoryRange } from '@/features/price-history/types/price-snapshot';
+import { usePage } from '@/hooks/use-page';
+import { formatCompactDateTime, formatPrice } from '@/lib/format';
 
 export function PriceHistoryTable({
-  snapshots,
-  isLoading,
+  productId,
+  range,
 }: {
-  snapshots: PriceSnapshot[] | undefined;
-  isLoading: boolean;
+  productId: string;
+  range: PriceHistoryRange;
 }) {
+  const [page, setPage] = usePage(range);
+  const { data, isLoading, isPlaceholderData } = usePriceHistoryPage(productId, range, page);
+
   if (isLoading) {
     return <ListSkeleton rows={3} rowClassName="h-10" />;
   }
 
-  if (!snapshots || snapshots.length === 0) {
+  if (!data || data.total === 0) {
     return null;
   }
 
-  const sorted = [...snapshots].sort(
-    (a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime(),
-  );
-
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Дата</TableHead>
-          <TableHead>Ціна</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {sorted.map((snapshot) => (
-          <TableRow key={snapshot.id}>
-            <TableCell className="whitespace-normal text-muted-foreground">
-              {formatDateTime(snapshot.checkedAt)}
-            </TableCell>
-            <TableCell>{formatPrice(snapshot.price, snapshot.currency)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Дата</TableHead>
+              <TableHead>Ціна</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.items.map((snapshot) => (
+              <TableRow key={snapshot.id}>
+                <TableCell className="text-muted-foreground">
+                  {formatCompactDateTime(snapshot.checkedAt)}
+                </TableCell>
+                <TableCell>{formatPrice(snapshot.price, snapshot.currency)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <Pagination
+        data={data}
+        isPending={isPlaceholderData}
+        onPageChange={setPage}
+        className="border-t p-2"
+      />
+    </div>
   );
 }

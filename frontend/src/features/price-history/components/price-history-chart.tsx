@@ -10,15 +10,15 @@ import {
   YAxis,
 } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { PriceSnapshot } from '@/features/price-history/types/price-snapshot';
+import type { ChartPoint } from '@/features/price-history/types/price-snapshot';
 import { formatAxisPrice, formatDateTime, formatPrice, formatShortDate } from '@/lib/format';
 
 export function PriceHistoryChart({
-  snapshots,
+  points,
   currency,
   isLoading,
 }: {
-  snapshots: PriceSnapshot[] | undefined;
+  points: ChartPoint[] | undefined;
   currency: string | null;
   isLoading: boolean;
 }) {
@@ -26,7 +26,7 @@ export function PriceHistoryChart({
     return <Skeleton className="h-72 w-full rounded-xl" />;
   }
 
-  if (!snapshots || snapshots.length === 0) {
+  if (!points || points.length === 0) {
     return (
       <div className="flex h-72 flex-col items-center justify-center gap-1 rounded-xl border px-4 text-center">
         <p className="text-sm font-medium">Ще немає історії цін</p>
@@ -37,9 +37,9 @@ export function PriceHistoryChart({
     );
   }
 
-  const data = snapshots.map((snapshot) => ({
-    checkedAt: snapshot.checkedAt,
-    price: Number(snapshot.price),
+  const data = points.map((point) => ({
+    checkedAt: point.checkedAt,
+    price: Number(point.price),
   }));
 
   return (
