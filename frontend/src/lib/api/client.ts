@@ -1,3 +1,4 @@
+import { notifyIfSlow } from '@/lib/api/slow-request-notice';
 import { createClient } from '@/lib/supabase/client';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '');
@@ -27,10 +28,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const request = fetch(`${API_URL}${path}`, {
     ...init,
     headers,
   });
+  const response = await (init.method ? request : notifyIfSlow(request));
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);

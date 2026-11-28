@@ -8,7 +8,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const configService = app.get(ConfigService);
   const frontendUrl = configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3000';
-  app.enableCors({ origin: frontendUrl.replace(/\/+$/, '') });
+  app.enableCors({ origin: frontendUrl.replace(/\/+$/, ''), maxAge: 86_400 });
   await app.listen(process.env.PORT ?? 3001);
 }
 await bootstrap();

@@ -22,14 +22,21 @@ export class SupabaseAuthGuard implements CanActivate {
       throw new UnauthorizedException('Missing bearer token');
     }
 
-    const token = authHeader.slice('Bearer '.length);
-    const { data, error } = await this.supabase.auth.getUser(token);
-
-    if (error || !data.user) {
+    const claims = await this.readClaims(authHeader.slice('Bearer '.length));
+    if (!claims?.sub || claims.role !== 'authenticated') {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    request.user = { id: data.user.id, fullName: getFullName(data.user.user_metadata) };
+    request.user = { id: claims.sub, fullName: getFullName(claims.user_metadata) };
     return true;
+  }
+
+  private async readClaims(token: string) {
+    try {
+      const { data } = await this.supabase.auth.getClaims(token);
+      return data?.claims;
+    } catch {
+      return undefined;
+    }
   }
 }
